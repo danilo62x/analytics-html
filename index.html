@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Prisma Analytics — Analytics de produto</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    /* Gráfico de demonstração da home: a janela de 30 dias avança sozinha sobre
+       a série real do mock, então o hero "respira" sem inventar número nenhum. */
+    const HERO_WINDOW = 30;
+    const HERO_TICK_MS = 2200;
+    let heroOffset = Data.DAU_SERIES.length - HERO_WINDOW;
+    let heroTimer = null;
+
+    function heroSlice() {
+      return {
+        dau: Data.DAU_SERIES.slice(heroOffset, heroOffset + HERO_WINDOW),
+        signups: Data.SIGNUPS_SERIES.slice(heroOffset, heroOffset + HERO_WINDOW),
+      };
+    }
+
+    function heroSummary(slice) {
+      const total = slice.dau.reduce((acc, p) => acc + p.value, 0);
+      const average = Math.round(total / slice.dau.length);
+      // Média da última semana contra a primeira: comparar dois dias soltos
+      // pegaria só o efeito de fim de semana.
+      const week = (points) => points.reduce((acc, p) => acc + p.value, 0) / points.length;
+      const opening = week(slice.dau.slice(0, 7)) || 1;
+      const closing = week(slice.dau.slice(-7));
+      return {
+        average,
+        delta: ((closing - opening) / opening) * 100,
+        peak: Math.max.apply(null, slice.dau.map((p) => p.value)),
+        signups: slice.signups.reduce((acc, p) => acc + p.value, 0),
+      };
+    }
+
+    function heroChartCard() {
+      const t = UI.t;
+      const s = heroSummary(heroSlice());
+      return (
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-xl">' +
+        '<div class="flex flex-wrap items-start justify-between gap-3"><div>' +
+        '<p class="text-xs text-muted">' + t('home.demo.label') + '</p>' +
+        '<p class="text-2xl font-bold text-heading" id="hero-avg">' + UI.fmtNumber(s.average) + '</p></div>' +
+        '<span id="hero-trend">' + UI.trendPill(s.delta) + '</span></div>' +
+        '<div class="mt-2" id="hero-chart"></div>' +
+        '<div class="mt-2 grid grid-cols-3 gap-3 border-t border-themed pt-4 text-center">' +
+        '<div><p class="text-xs text-muted">' + t('home.demo.window') + '</p>' +
+        '<p class="text-sm font-semibold text-heading">' + t('explore.periods.30d') + '</p></div>' +
+        '<div><p class="text-xs text-muted">' + t('home.demo.peak') + '</p>' +
+        '<p class="text-sm font-semibold text-heading" id="hero-peak">' + UI.fmtNumber(s.peak) + '</p></div>' +
+        '<div><p class="text-xs text-muted">' + t('home.demo.signupsTotal') + '</p>' +
+        '<p class="text-sm font-semibold text-heading" id="hero-signups">' + UI.fmtNumber(s.signups) + '</p></div>' +
+        '</div></div>'
+      );
+    }
+
+    function heroOptions() {
+      const t = UI.t;
+      const slice = heroSlice();
+      return {
+        chart: { type: 'area', height: 230 },
+        series: [
+          { name: t('home.demo.dau'), data: slice.dau.map((p) => p.value) },
+          { name: t('home.demo.signups'), data: slice.signups.map((p) => p.value * 12) },
+        ],
+        colors: ['#465fff', '#12b76a'],
+        stroke: { curve: 'smooth', width: 2 },
+        fill: { type: 'gradient', gradient: { opacityFrom: 0.35, opacityTo: 0.02 } },
+        xaxis: {
+          categories: slice.dau.map((p) => p.date.slice(5)),
+          labels: { rotate: 0, hideOverlappingLabels: true },
+          tickAmount: 6,
+        },
+        yaxis: { labels: { formatter: (v) => UI.fmtCompact(v) } },
+        legend: { show: true, position: 'top', horizontalAlign: 'left' },
+      };
+    }
+
+    function startHeroTicker() {
+      if (heroTimer) clearInterval(heroTimer);
+      heroTimer = setInterval(() => {
+        const next = heroOffset + 1;
+        heroOffset = next + HERO_WINDOW > Data.DAU_SERIES.length ? 0 : next;
+        const slice = heroSlice();
+        const s = heroSummary(slice);
+        const chart = UI.chart('hero-chart', heroOptions());
+        if (!chart) return;
+        const set = (id, html) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = html;
+        };
+        set('hero-avg', UI.fmtNumber(s.average));
+        set('hero-trend', UI.trendPill(s.delta));
+        set('hero-peak', UI.fmtNumber(s.peak));
+        set('hero-signups', UI.fmtNumber(s.signups));
+      }, HERO_TICK_MS);
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const curve = Query.retentionCurve(Data.COHORTS);
+
+      const stats = [
+        { value: UI.fmtNumber(Query.activeUsers('30d')), labelKey: 'home.stats.users' },
+        { value: UI.fmtCompact(Query.sessionsTotal('30d')), labelKey: 'home.stats.sessions' },
+        { value: UI.fmtPercent(Query.conversionRate('30d')), labelKey: 'home.stats.conversion' },
+        { value: UI.fmtPercent(curve[1] || 0, 0), labelKey: 'home.stats.retention' },
+      ];
+
+      const hero =
+        '<section class="relative overflow-hidden">' +
+        '<div class="pointer-events-none absolute inset-x-0 -top-40 h-96 bg-brand-500/10 blur-3xl"></div>' +
+        '<div class="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:py-24 lg:px-8">' +
+        '<div>' +
+        '<span class="inline-flex items-center gap-2 rounded-full border border-themed px-3 py-1 text-xs font-medium text-muted"><span class="h-1.5 w-1.5 rounded-full bg-success-500"></span>' + t('home.hero.badge') + '</span>' +
+        '<h1 class="mt-5 font-bold text-heading text-title-sm sm:text-title-md lg:text-title-lg">' + t('home.hero.title') + '</h1>' +
+        '<p class="mt-5 max-w-xl text-base text-muted sm:text-lg">' + t('home.hero.subtitle') + '</p>' +
+        '<div class="mt-8 flex flex-wrap gap-3">' +
+        '<a href="registro.html" class="inline-flex h-12 items-center gap-2 rounded-xl bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' + t('home.hero.cta') + icon('arrow-right', { size: 18 }) + '</a>' +
+        '<a href="recursos.html" class="inline-flex h-12 items-center gap-2 rounded-xl border border-themed px-6 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + t('home.hero.secondary') + '</a>' +
+        '</div>' +
+        '<p class="mt-4 text-xs text-muted">' + t('home.hero.note') + '</p>' +
+        '</div>' + heroChartCard() + '</div></section>';
+
+      const statsBand =
+        '<section class="border-y border-themed surface-card"><div class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-10 sm:px-6 lg:grid-cols-4 lg:px-8">' +
+        stats.map((s) => '<div><p class="font-bold text-brand-500 text-title-sm">' + s.value + '</p><p class="mt-1 text-sm text-muted">' + t(s.labelKey) + '</p></div>').join('') +
+        '</div></section>';
+
+      const features =
+        '<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">' +
+        '<div class="max-w-2xl"><p class="text-sm font-semibold uppercase tracking-wider text-brand-500">' + t('home.features.eyebrow') + '</p>' +
+        '<h2 class="mt-2 font-bold text-heading text-title-sm">' + t('home.features.title') + '</h2>' +
+        '<p class="mt-3 text-muted">' + t('home.features.subtitle') + '</p></div>' +
+        '<div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">' + Data.FEATURES.slice(0, 4).map((f) => UI.featureCard(f, true)).join('') + '</div>' +
+        '<div class="mt-8"><a href="recursos.html" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 dark:text-brand-400">' + t('home.features.all') + icon('arrow-right', { size: 16 }) + '</a></div>' +
+        '</section>';
+
+      const social =
+        '<section class="border-y border-themed bg-gray-50 dark:bg-gray-900/40"><div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">' +
+        '<h2 class="font-bold text-heading text-title-sm">' + t('home.social.title') + '</h2>' +
+        '<p class="mt-3 max-w-2xl text-muted">' + t('home.social.subtitle') + '</p>' +
+        '<div class="mt-10 grid gap-6 lg:grid-cols-3">' +
+        Data.TESTIMONIALS.map((item) =>
+          '<figure class="surface-card flex h-full flex-col rounded-2xl border p-6 shadow-theme-sm">' +
+          '<div class="flex gap-1 text-warning-500">' + [0, 1, 2, 3, 4].map(() => icon('star', { size: 16 })).join('') + '</div>' +
+          '<blockquote class="mt-4 flex-1 text-sm text-body">“' + t('home.social.' + item.key + '.quote') + '”</blockquote>' +
+          '<figcaption class="mt-5 flex items-center gap-3 border-t border-themed pt-4">' + UI.avatar(item.name, 'sm', item.avatar) +
+          '<div><p class="text-sm font-medium text-heading">' + esc(item.name) + '</p>' +
+          '<p class="text-xs text-muted">' + t('home.social.' + item.key + '.role') + '</p></div></figcaption></figure>'
+        ).join('') +
+        '</div></div></section>';
+
+      const plans =
+        '<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">' +
+        '<div class="flex flex-wrap items-end justify-between gap-4">' +
+        '<div class="max-w-2xl"><p class="text-sm font-semibold uppercase tracking-wider text-brand-500">' + t('home.plans.eyebrow') + '</p>' +
+        '<h2 class="mt-2 font-bold text-heading text-title-sm">' + t('home.plans.title') + '</h2></div>' +
+        '<a href="precos.html" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 dark:text-brand-400">' + t('home.plans.compare') + icon('arrow-right', { size: 16 }) + '</a></div>' +
+        '<div class="mt-10 grid gap-6 lg:grid-cols-3">' + Data.PLANS.map((p) => UI.pricingCard(p, false)).join('') + '</div></section>';
+
+      const cta =
+        '<section class="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">' +
+        '<div class="overflow-hidden rounded-3xl bg-brand-500 px-6 py-14 text-center sm:px-12">' +
+        '<h2 class="mx-auto max-w-2xl font-bold text-white text-title-sm">' + t('home.cta.title') + '</h2>' +
+        '<p class="mx-auto mt-3 max-w-xl text-brand-100">' + t('home.cta.subtitle') + '</p>' +
+        '<a href="registro.html" class="mt-8 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-brand-600 transition hover:bg-brand-25">' + t('home.cta.button') + icon('arrow-right', { size: 18 }) + '</a>' +
+        '</div></section>';
+
+      document.getElementById('page').innerHTML = hero + statsBand + features + social + plans + cta;
+
+      UI.chart('hero-chart', heroOptions());
+      startHeroTicker();
+    };
+
+    window.onThemeChange = function () {
+      UI.chart('hero-chart', heroOptions());
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

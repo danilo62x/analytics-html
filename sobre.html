@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Sobre — Prisma Analytics</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const MILESTONES = ['2019', '2021', '2023', '2026'];
+    const PRIVACY = ['ownership', 'noResale', 'anonymous', 'residency', 'deletion'];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+
+      const intro =
+        '<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">' +
+        '<header class="max-w-2xl"><p class="text-sm font-semibold uppercase tracking-wider text-brand-500">' + t('about.eyebrow') + '</p>' +
+        '<h1 class="mt-2 font-bold text-heading text-title-sm sm:text-title-md">' + t('about.title') + '</h1>' +
+        '<p class="mt-4 text-muted">' + t('about.subtitle') + '</p></header>' +
+        '<div class="mt-10 grid gap-6 lg:grid-cols-3">' +
+        ['mission', 'method', 'promise'].map((key) =>
+          '<article class="surface-card rounded-2xl border p-6 shadow-theme-sm">' +
+          '<h2 class="text-base font-semibold text-heading">' + t('about.pillars.' + key + '.title') + '</h2>' +
+          '<p class="mt-2 text-sm text-muted">' + t('about.pillars.' + key + '.desc') + '</p></article>'
+        ).join('') + '</div></section>';
+
+      const history =
+        '<section class="border-y border-themed bg-gray-50 dark:bg-gray-900/40"><div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">' +
+        '<h2 class="text-xl font-bold text-heading">' + t('about.history.title') + '</h2>' +
+        '<ol class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">' +
+        MILESTONES.map((year) =>
+          '<li class="surface-card relative rounded-2xl border p-5">' +
+          '<span class="text-sm font-bold text-brand-500">' + year + '</span>' +
+          '<p class="mt-2 text-sm font-medium text-heading">' + t('about.history.' + year + '.title') + '</p>' +
+          '<p class="mt-1.5 text-sm text-muted">' + t('about.history.' + year + '.desc') + '</p></li>'
+        ).join('') + '</ol></div></section>';
+
+      const team =
+        '<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">' +
+        '<h2 class="text-xl font-bold text-heading">' + t('about.team.title') + '</h2>' +
+        '<p class="mt-2 max-w-2xl text-sm text-muted">' + t('about.team.subtitle') + '</p>' +
+        '<div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">' + Data.TEAM.map((m) => UI.teamCard(m)).join('') + '</div></section>';
+
+      const privacy =
+        '<section class="border-t border-themed surface-card">' +
+        '<div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8"><div>' +
+        '<span class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon('shield-check', { size: 24 }) + '</span>' +
+        '<h2 class="mt-4 text-xl font-bold text-heading">' + t('about.privacy.title') + '</h2>' +
+        '<p class="mt-3 text-muted">' + t('about.privacy.desc') + '</p>' +
+        '<a href="contato.html" class="mt-6 inline-flex h-11 items-center gap-2 rounded-xl border border-themed px-5 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + t('about.privacy.cta') + icon('arrow-right', { size: 16 }) + '</a>' +
+        '</div><ul class="space-y-3">' +
+        PRIVACY.map((key) =>
+          '<li class="flex gap-3 rounded-xl border border-themed p-4">' + icon('check-circle', { size: 20, className: 'mt-0.5 shrink-0 text-success-500' }) +
+          '<div><p class="text-sm font-medium text-heading">' + t('about.privacy.items.' + key + '.title') + '</p>' +
+          '<p class="mt-1 text-sm text-muted">' + t('about.privacy.items.' + key + '.desc') + '</p></div></li>'
+        ).join('') + '</ul></div></section>';
+
+      document.getElementById('page').innerHTML = intro + history + team + privacy;
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

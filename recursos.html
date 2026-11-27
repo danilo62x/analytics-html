@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Recursos — Prisma Analytics</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    /* Cada bloco ganha uma amostra real do produto ao lado do texto. */
+    function preview(key, ctx) {
+      const t = UI.t, esc = UI.esc;
+
+      if (key === 'funnels') return '<div id="preview-funnel"></div>';
+
+      if (key === 'cohorts') return UI.cohortMatrix(Data.COHORTS.slice(-5), 'percent');
+
+      if (key === 'retention')
+        return '<ul class="space-y-3">' + ctx.curve.map((value, week) =>
+          '<li><div class="flex justify-between text-sm"><span class="text-body">' + t('cohorts.table.week', { n: week }) + '</span>' +
+          '<span class="font-medium text-heading">' + UI.fmtPercent(value, 0) + '</span></div>' +
+          '<div class="mt-1.5 h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">' +
+          '<div class="h-full rounded-full bg-brand-500" style="width:' + value + '%"></div></div></li>'
+        ).join('') + '</ul>';
+
+      if (key === 'segments')
+        return '<ul class="space-y-3">' + Data.SEGMENTS.slice(0, 4).map((segment) =>
+          '<li class="flex items-center justify-between gap-3 rounded-xl border border-themed px-4 py-3"><div class="min-w-0">' +
+          '<p class="truncate text-sm font-medium text-heading">' + esc(segment.name) + '</p>' +
+          '<p class="truncate text-xs text-muted">' + segment.conditions.map((c) =>
+            t('segmentProperties.' + c.property, { defaultValue: c.property }) + ' ' + t('operators.' + c.operator) + ' ' + esc(c.value)
+          ).join(' · ') + '</p></div>' +
+          '<span class="shrink-0 text-sm font-semibold text-brand-600 dark:text-brand-400">' + UI.fmtNumber(segment.estimatedUsers) + '</span></li>'
+        ).join('') + '</ul>';
+
+      return '<ul class="space-y-3">' + ctx.highlights.map((event) =>
+        '<li class="flex items-center justify-between gap-4 rounded-xl border border-themed px-4 py-3"><div class="min-w-0">' +
+        '<p class="truncate text-sm font-medium text-heading">' + esc(event.label) + '</p>' +
+        '<code class="text-xs text-muted">' + esc(event.name) + '</code></div>' +
+        UI.sparkline(event.sparkline) + '</li>'
+      ).join('') + '</ul>';
+    }
+
+    let funnelSteps = [];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      funnelSteps = Query.buildFunnel(Data.EVENTS, Data.DEFAULT_FUNNEL);
+      const ctx = {
+        curve: Query.retentionCurve(Data.COHORTS),
+        highlights: Query.topEvents(Data.EVENTS, 4),
+      };
+
+      const header =
+        '<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">' +
+        '<header class="max-w-2xl"><p class="text-sm font-semibold uppercase tracking-wider text-brand-500">' + t('features.eyebrow') + '</p>' +
+        '<h1 class="mt-2 font-bold text-heading text-title-sm sm:text-title-md">' + t('features.title') + '</h1>' +
+        '<p class="mt-4 text-muted">' + t('features.subtitle') + '</p></header>' +
+        '<div class="mt-8 flex flex-wrap gap-3 text-sm">' +
+        Data.FEATURES.map((f) =>
+          '<a href="#' + f.key + '" class="inline-flex items-center gap-2 rounded-full border border-themed px-4 py-2 text-body transition hover:border-brand-300 hover:text-brand-600">' +
+          icon(f.icon, { size: 16 }) + t('features.' + f.key + '.title') + '</a>'
+        ).join('') + '</div></section>';
+
+      const blocks = Data.FEATURES.map((feature, index) => {
+        const bullets = Array.from({ length: feature.bullets }, (_, i) =>
+          '<li class="flex items-start gap-2 text-sm text-body">' + icon('check-circle', { size: 18, className: 'mt-0.5 shrink-0 text-success-500' }) +
+          t('features.' + feature.key + '.bullets.' + i) + '</li>'
+        ).join('');
+        const callout = feature.key === 'funnels'
+          ? '<p class="mt-5 rounded-xl border border-themed px-4 py-3 text-sm text-muted">' + t('features.funnels.callout', {
+              rate: UI.fmtPercent(Query.funnelConversion(funnelSteps)),
+              steps: funnelSteps.length,
+            }) + '</p>'
+          : '';
+        return (
+          '<section id="' + feature.key + '" class="' + (index % 2 === 1 ? 'border-y border-themed bg-gray-50 dark:bg-gray-900/40' : '') + '">' +
+          '<div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8">' +
+          '<div class="' + (index % 2 === 1 ? 'lg:order-2' : '') + '">' +
+          '<span class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon(feature.icon, { size: 24 }) + '</span>' +
+          '<h2 class="mt-4 text-xl font-bold text-heading sm:text-2xl">' + t('features.' + feature.key + '.title') + '</h2>' +
+          '<p class="mt-3 text-muted">' + t('features.' + feature.key + '.long') + '</p>' +
+          '<ul class="mt-5 space-y-2.5">' + bullets + '</ul>' + callout + '</div>' +
+          '<div class="surface-card rounded-2xl border p-5 shadow-theme-md">' +
+          '<p class="mb-4 text-xs uppercase tracking-wider text-muted">' + t('features.previewLabel') + '</p>' +
+          preview(feature.key, ctx) + '</div></div></section>'
+        );
+      }).join('');
+
+      const cta =
+        '<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">' +
+        '<div class="surface-card flex flex-col items-start justify-between gap-6 rounded-3xl border p-8 sm:flex-row sm:items-center">' +
+        '<div><h2 class="text-xl font-bold text-heading">' + t('features.cta.title') + '</h2>' +
+        '<p class="mt-2 text-sm text-muted">' + t('features.cta.subtitle') + '</p></div>' +
+        '<div class="flex flex-wrap gap-3">' +
+        '<a href="registro.html" class="inline-flex h-11 items-center gap-2 rounded-xl bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' + t('features.cta.primary') + icon('arrow-right', { size: 16 }) + '</a>' +
+        '<a href="precos.html" class="inline-flex h-11 items-center rounded-xl border border-themed px-5 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + t('features.cta.secondary') + '</a>' +
+        '</div></div></section>';
+
+      document.getElementById('page').innerHTML = header + blocks + cta;
+      UI.chart('preview-funnel', UI.funnelOptions(funnelSteps, 260));
+    };
+
+    window.onThemeChange = function () {
+      UI.chart('preview-funnel', UI.funnelOptions(funnelSteps, 260));
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

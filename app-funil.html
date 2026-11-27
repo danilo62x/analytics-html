@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Funil — Prisma Analytics</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let rows = [];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AN.get();
+      const explore = AN.Explore.get();
+      const period = explore.period;
+      const steps = explore.funnelSteps;
+
+      const segment = explore.appliedSegment ? Query.segmentById(st.segments, explore.appliedSegment) : undefined;
+      rows = Query.buildFunnel(st.events, steps);
+      const conversion = Query.funnelConversion(rows);
+      const bottleneck = Query.worstStep(rows);
+      const available = st.events.filter((e) => !steps.includes(e.id));
+      const base = Query.activeUsers(period);
+
+      const header = UI.pageHeader({
+        title: t('funnel.title'),
+        subtitle: t('funnel.subtitle'),
+        crumbs: [{ label: t('appNav.overview'), href: 'app.html', icon: 'dashboard' }, { label: t('appNav.funnel') }],
+        action:
+          '<div class="flex flex-wrap items-center gap-2">' + UI.periodSelector(period) +
+          '<button type="button" data-reset-funnel class="inline-flex h-9 items-center gap-2 rounded-lg border border-themed px-4 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+          icon('refresh-cw', { size: 16 }) + t('funnel.resetCta') + '</button></div>',
+      });
+
+      const kpis =
+        '<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">' +
+        UI.kpiCard({
+          title: t('funnel.kpi.entered'),
+          value: UI.fmtNumber(rows[0] ? rows[0].users : 0),
+          icon: 'log-in',
+          accent: 'brand',
+          hint: t('funnel.kpi.enteredHint', { value: UI.fmtNumber(base) }),
+        }) +
+        UI.kpiCard({
+          title: t('funnel.kpi.finished'),
+          value: UI.fmtNumber(rows.length ? rows[rows.length - 1].users : 0),
+          icon: 'check-circle',
+          accent: 'success',
+          hint: t('funnel.kpi.finishedHint', { steps: rows.length }),
+        }) +
+        UI.kpiCard({
+          title: t('funnel.kpi.conversion'),
+          value: UI.fmtPercent(conversion),
+          icon: 'trending-up',
+          accent: 'info',
+          hint: t('funnel.kpi.conversionHint'),
+        }) +
+        UI.kpiCard({
+          title: t('funnel.kpi.time'),
+          value: UI.fmtMinutes(Query.funnelMinutes(rows)),
+          icon: 'clock',
+          accent: 'warning',
+          hint: t('funnel.kpi.timeHint'),
+        }) +
+        '</div>';
+
+      const builderList =
+        '<ol class="space-y-2">' +
+        steps.map((id, index) => {
+          const event = Query.eventById(st.events, id);
+          if (!event) return '';
+          return (
+            '<li class="flex items-center gap-3 rounded-xl border border-themed px-3 py-2.5">' +
+            '<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">' + (index + 1) + '</span>' +
+            '<div class="min-w-0 flex-1"><p class="text-sm font-medium leading-tight text-heading">' + esc(event.label) + '</p>' +
+            '<code class="block truncate text-xs text-muted">' + esc(event.name) + '</code></div>' +
+            '<div class="flex shrink-0 items-center">' +
+            '<button type="button" data-step-move="-1" data-index="' + index + '" ' + (index === 0 ? 'disabled' : '') + ' aria-label="' + t('funnel.builder.moveUp') + '" class="flex h-7 w-7 items-center justify-center rounded-lg text-muted transition hover:text-heading disabled:opacity-30">' + icon('arrow-up', { size: 14 }) + '</button>' +
+            '<button type="button" data-step-move="1" data-index="' + index + '" ' + (index === steps.length - 1 ? 'disabled' : '') + ' aria-label="' + t('funnel.builder.moveDown') + '" class="flex h-7 w-7 items-center justify-center rounded-lg text-muted transition hover:text-heading disabled:opacity-30">' + icon('arrow-down', { size: 14 }) + '</button>' +
+            '<button type="button" data-step-remove="' + index + '" aria-label="' + t('common.remove') + '" class="flex h-7 w-7 items-center justify-center rounded-lg text-muted transition hover:text-error-500">' + icon('trash', { size: 14 }) + '</button>' +
+            '</div></li>'
+          );
+        }).join('') + '</ol>';
+
+      const picker =
+        '<div class="mt-4"><label class="mb-1.5 block text-sm font-medium text-heading" for="funnel-add">' + t('funnel.builder.add') + '</label>' +
+        '<select id="funnel-add" data-step-add ' + (available.length === 0 ? 'disabled' : '') + ' class="focus-ring h-10 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body disabled:opacity-50">' +
+        '<option value="">' + (available.length === 0 ? t('funnel.builder.noneLeft') : t('funnel.builder.placeholder')) + '</option>' +
+        available.map((e) => '<option value="' + e.id + '">' + esc(e.label) + '</option>').join('') +
+        '</select></div>' +
+        (segment
+          ? '<p class="mt-4 rounded-lg bg-brand-50 px-3 py-2 text-xs text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">' + t('funnel.segmentNote', { name: esc(segment.name) }) + '</p>'
+          : '');
+
+      const chartBody = rows.length < 2
+        ? UI.emptyState({ icon: 'filter', title: t('funnel.empty.title'), description: t('funnel.empty.desc') })
+        : '<div id="chart-funnel"></div>';
+
+      const row1 =
+        '<div class="mt-6 grid gap-6 xl:grid-cols-3">' +
+        UI.chartCard({ title: t('funnel.builder.title'), subtitle: t('funnel.builder.subtitle'), body: builderList + picker }) +
+        UI.chartCard({
+          className: 'xl:col-span-2',
+          title: t('funnel.chart.title'),
+          subtitle: t('funnel.chart.subtitle', { period: t('explore.periods.' + period) }),
+          body: chartBody,
+        }) +
+        '</div>';
+
+      const tableRows = rows.map((step, index) => {
+        const event = Query.eventById(st.events, step.eventId);
+        const stepRate = index === 0 ? 100 : (step.users / rows[index - 1].users) * 100;
+        return (
+          '<tr><td class="py-3 pr-4"><p class="font-medium text-heading">' + esc(step.label) + '</p>' +
+          '<code class="text-xs text-muted">' + esc(event ? event.name : '') + '</code></td>' +
+          '<td class="py-3 pr-4">' + (event ? UI.categoryBadge(event.category) : '') + '</td>' +
+          '<td class="py-3 pr-4 text-right font-medium text-heading">' + UI.fmtNumber(step.users) + '</td>' +
+          '<td class="py-3 pr-4 text-right text-body">' + UI.fmtPercent(stepRate) + '</td>' +
+          '<td class="py-3 pr-4 text-right">' +
+          (index === 0
+            ? '<span class="text-muted">—</span>'
+            : '<span class="' + (step.dropoff > 60 ? 'font-medium text-error-500' : 'text-body') + '">' + UI.fmtPercent(step.dropoff) + '</span>') +
+          '</td>' +
+          '<td class="py-3 text-right text-muted">' + (index === 0 ? '—' : UI.fmtMinutes(step.avgMinutes)) + '</td></tr>'
+        );
+      }).join('');
+
+      const detail = rows.length
+        ? '<div class="mt-6">' + UI.chartCard({
+            title: t('funnel.table.title'),
+            subtitle: bottleneck
+              ? t('funnel.table.bottleneck', { label: esc(bottleneck.label), dropoff: UI.fmtPercent(bottleneck.dropoff) })
+              : undefined,
+            body:
+              '<div class="overflow-x-auto"><table class="w-full min-w-[720px] text-sm">' +
+              '<thead><tr class="border-b border-themed text-left text-xs uppercase tracking-wider text-muted">' +
+              '<th class="py-2 pr-4 font-medium">' + t('funnel.table.step') + '</th>' +
+              '<th class="py-2 pr-4 font-medium">' + t('funnel.table.category') + '</th>' +
+              '<th class="py-2 pr-4 text-right font-medium">' + t('funnel.table.users') + '</th>' +
+              '<th class="py-2 pr-4 text-right font-medium">' + t('funnel.table.stepRate') + '</th>' +
+              '<th class="py-2 pr-4 text-right font-medium">' + t('funnel.table.dropoff') + '</th>' +
+              '<th class="py-2 text-right font-medium">' + t('funnel.table.avgTime') + '</th></tr></thead>' +
+              '<tbody class="divide-y divide-[color:var(--tx-border)]">' + tableRows + '</tbody></table></div>',
+          }) + '</div>'
+        : '';
+
+      document.getElementById('page').innerHTML = header + kpis + row1 + detail;
+      renderCharts();
+      wire();
+    };
+
+    function renderCharts() {
+      if (rows.length < 2) return;
+      UI.chart('chart-funnel', UI.funnelOptions(rows, 64 + rows.length * 52));
+    }
+
+    function wire() {
+      const reset = document.querySelector('[data-reset-funnel]');
+      if (reset) {
+        reset.addEventListener('click', () => {
+          AN.Explore.resetFunnel();
+          UI.notify(UI.t('funnel.reset'), 'info');
+          window.renderPage();
+        });
+      }
+
+      document.querySelectorAll('[data-step-move]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          AN.Explore.moveStep(Number(btn.getAttribute('data-index')), Number(btn.getAttribute('data-step-move')));
+          window.renderPage();
+        });
+      });
+
+      document.querySelectorAll('[data-step-remove]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          AN.Explore.removeStep(Number(btn.getAttribute('data-step-remove')));
+          window.renderPage();
+        });
+      });
+
+      const add = document.querySelector('[data-step-add]');
+      if (add) {
+        add.addEventListener('change', () => {
+          if (!add.value) return;
+          AN.Explore.addStep(add.value);
+          UI.notify(UI.t('funnel.stepAdded'), 'success');
+          window.renderPage();
+        });
+      }
+    }
+
+    window.onPeriodChange = function (period) {
+      AN.Explore.setPeriod(period);
+      window.renderPage();
+    };
+    window.onThemeChange = renderCharts;
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

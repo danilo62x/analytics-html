@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Segmentos — Prisma Analytics</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let search = '';
+    let draft = null;
+    let confirmTarget = null;
+
+    const emptyDraft = () => ({
+      id: null,
+      name: '',
+      description: '',
+      conditions: [{ property: Data.SEGMENT_PROPERTIES[0], operator: 'eq', value: '' }],
+    });
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AN.get();
+      const applied = AN.Explore.get().appliedSegment;
+
+      const term = search.trim().toLowerCase();
+      const rows = term
+        ? st.segments.filter((s) => s.name.toLowerCase().includes(term) || s.description.toLowerCase().includes(term))
+        : st.segments;
+
+      const covered = st.segments.reduce((acc, s) => Math.max(acc, s.estimatedUsers), 0);
+
+      const header = UI.pageHeader({
+        title: t('segments.title'),
+        subtitle: t('segments.subtitle'),
+        crumbs: [{ label: t('appNav.overview'), href: 'app.html', icon: 'dashboard' }, { label: t('appNav.segments') }],
+        action:
+          '<button type="button" data-new-segment class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' +
+          icon('plus', { size: 16 }) + t('segments.new') + '</button>',
+      });
+
+      const kpis =
+        '<div class="grid gap-4 sm:grid-cols-3">' +
+        UI.kpiCard({ title: t('segments.kpi.total'), value: st.segments.length, icon: 'users', accent: 'brand', hint: t('segments.kpi.totalHint') }) +
+        UI.kpiCard({
+          title: t('segments.kpi.biggest'),
+          value: UI.fmtNumber(covered),
+          icon: 'grid',
+          accent: 'info',
+          hint: t('segments.kpi.biggestHint', { share: UI.fmtPercent((covered / Query.activeUsers('30d')) * 100) }),
+        }) +
+        UI.kpiCard({
+          title: t('segments.kpi.base'),
+          value: UI.fmtNumber(Query.activeUsers('30d')),
+          icon: 'activity',
+          accent: 'success',
+          hint: t('segments.kpi.baseHint'),
+        }) +
+        '</div>';
+
+      const filters = UI.filterBar({
+        search,
+        placeholder: t('segments.searchPlaceholder'),
+        action: applied
+          ? '<button type="button" data-clear-segment class="inline-flex h-10 items-center gap-2 rounded-lg border border-themed px-4 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+            icon('x', { size: 16 }) + t('segments.clear') + '</button>'
+          : '',
+      });
+
+      const list = rows.length === 0
+        ? '<div class="surface-card rounded-2xl border">' + UI.emptyState({
+            icon: 'users',
+            title: t('segments.empty.title'),
+            description: t('segments.empty.desc'),
+            action: '<button type="button" data-new-segment class="h-10 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + t('segments.new') + '</button>',
+          }) + '</div>'
+        : '<div class="grid gap-5 lg:grid-cols-2 2xl:grid-cols-3">' +
+          rows.map((segment) => UI.segmentCard(segment, applied === segment.id)).join('') + '</div>';
+
+      const editor = UI.modal('segment-modal', {
+        title: draft && draft.id ? t('segments.form.editTitle') : t('segments.form.newTitle'),
+        subtitle: t('segments.form.subtitle'),
+        size: 'lg',
+        body: draft ? editorBody() : '',
+        footer:
+          '<button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+          '<button type="button" data-save-segment class="h-10 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + t('common.save') + '</button>',
+      });
+
+      const confirmModal = UI.modal('segment-confirm', {
+        title: t('segments.remove.title'),
+        size: 'sm',
+        body: '<p class="text-sm text-body">' + t('segments.remove.desc', { name: esc(confirmTarget ? confirmTarget.name : '') }) + '</p>',
+        footer:
+          '<button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+          '<button type="button" data-confirm-remove class="h-10 rounded-lg bg-error-500 px-4 text-sm font-medium text-white transition hover:bg-error-600">' + t('common.remove') + '</button>',
+      });
+
+      document.getElementById('page').innerHTML =
+        header + kpis + '<div class="mt-6">' + filters + list + '</div>' + editor + confirmModal;
+
+      wire();
+      if (draft) UI.openModal('segment-modal');
+      if (confirmTarget) UI.openModal('segment-confirm');
+    };
+
+    function editorBody() {
+      const t = UI.t, esc = UI.esc;
+      const input = 'focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body';
+      const preview = Query.estimateSegment(draft.conditions);
+      return (
+        '<div class="space-y-5">' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('segments.form.name') + '</label>' +
+        '<input data-draft-field="name" value="' + esc(draft.name) + '" placeholder="' + esc(t('segments.form.namePlaceholder')) + '" class="' + input + '"/></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('segments.form.description') + '</label>' +
+        '<input data-draft-field="description" value="' + esc(draft.description) + '" placeholder="' + esc(t('segments.form.descriptionPlaceholder')) + '" class="' + input + '"/></div>' +
+        '<div><p class="mb-2 text-sm font-medium text-heading">' + t('segments.form.conditions') + '</p>' + UI.conditionBuilder(draft.conditions) + '</div>' +
+        '<div class="flex items-center justify-between rounded-xl bg-brand-50 px-4 py-3 dark:bg-brand-500/10">' +
+        '<span class="text-sm text-body">' + t('segments.form.preview') + '</span>' +
+        '<span class="text-lg font-bold text-brand-600 dark:text-brand-400" data-draft-preview>' + UI.fmtNumber(preview) + '</span></div>' +
+        '</div>'
+      );
+    }
+
+    /** Redesenha só o corpo do modal, para não perder o modal aberto. */
+    function refreshEditor() {
+      const body = document.querySelector('#segment-modal [data-modal-body]');
+      if (body) {
+        body.innerHTML = editorBody();
+        wireEditor();
+      }
+    }
+
+    function save() {
+      const t = UI.t;
+      if (!draft || !draft.name.trim()) {
+        UI.notify(t('segments.form.nameRequired'), 'error');
+        return;
+      }
+      if (draft.id) {
+        AN.updateSegment(draft.id, { name: draft.name, description: draft.description, conditions: draft.conditions });
+        UI.notify(t('segments.saved'), 'success');
+      } else {
+        AN.addSegment({ name: draft.name, description: draft.description, conditions: draft.conditions });
+        UI.notify(t('segments.created'), 'success');
+      }
+      draft = null;
+      window.renderPage();
+    }
+
+    function wireEditor() {
+      document.querySelectorAll('#segment-modal [data-draft-field]').forEach((el) => {
+        el.addEventListener('input', () => {
+          draft[el.getAttribute('data-draft-field')] = el.value;
+        });
+      });
+
+      document.querySelectorAll('#segment-modal [data-cond-index]').forEach((row) => {
+        const index = Number(row.getAttribute('data-cond-index'));
+        row.querySelectorAll('[data-cond-field]').forEach((el) => {
+          const handler = () => {
+            draft.conditions[index][el.getAttribute('data-cond-field')] = el.value;
+            const preview = document.querySelector('[data-draft-preview]');
+            if (preview) preview.textContent = UI.fmtNumber(Query.estimateSegment(draft.conditions));
+          };
+          el.addEventListener('input', handler);
+          el.addEventListener('change', handler);
+        });
+      });
+
+      document.querySelectorAll('#segment-modal [data-cond-remove]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          draft.conditions = draft.conditions.filter((_, i) => i !== Number(btn.getAttribute('data-cond-remove')));
+          refreshEditor();
+        });
+      });
+
+      const add = document.querySelector('#segment-modal [data-cond-add]');
+      if (add) {
+        add.addEventListener('click', () => {
+          draft.conditions = draft.conditions.concat([{ property: Data.SEGMENT_PROPERTIES[0], operator: 'eq', value: '' }]);
+          refreshEditor();
+        });
+      }
+    }
+
+    function wire() {
+      document.querySelectorAll('[data-new-segment]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          draft = emptyDraft();
+          window.renderPage();
+        });
+      });
+
+      const searchInput = document.querySelector('[data-filter-search]');
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          search = searchInput.value;
+          window.renderPage();
+          const next = document.querySelector('[data-filter-search]');
+          if (next) {
+            next.focus();
+            next.setSelectionRange(next.value.length, next.value.length);
+          }
+        });
+      }
+
+      const clear = document.querySelector('[data-clear-segment]');
+      if (clear) {
+        clear.addEventListener('click', () => {
+          AN.Explore.applySegment(null);
+          UI.notify(UI.t('segments.cleared'), 'info');
+          window.renderPage();
+        });
+      }
+
+      document.querySelectorAll('[data-segment-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-segment');
+          const action = btn.getAttribute('data-segment-action');
+          const segment = Query.segmentById(AN.get().segments, id);
+          if (!segment) return;
+
+          if (action === 'edit') {
+            draft = {
+              id: segment.id,
+              name: segment.name,
+              description: segment.description,
+              conditions: segment.conditions.map((c) => ({ ...c })),
+            };
+          } else if (action === 'duplicate') {
+            AN.duplicateSegment(id);
+            UI.notify(UI.t('segments.duplicated'), 'success');
+          } else if (action === 'remove') {
+            confirmTarget = segment;
+          } else if (action === 'apply') {
+            const applied = AN.Explore.get().appliedSegment;
+            const next = applied === id ? null : id;
+            AN.Explore.applySegment(next);
+            UI.notify(next ? UI.t('segments.appliedToast', { name: segment.name }) : UI.t('segments.cleared'), 'info');
+          }
+          window.renderPage();
+        });
+      });
+
+      const saveBtn = document.querySelector('[data-save-segment]');
+      if (saveBtn) saveBtn.addEventListener('click', save);
+
+      const removeBtn = document.querySelector('[data-confirm-remove]');
+      if (removeBtn) {
+        removeBtn.addEventListener('click', () => {
+          if (confirmTarget) {
+            if (AN.Explore.get().appliedSegment === confirmTarget.id) AN.Explore.applySegment(null);
+            AN.removeSegment(confirmTarget.id);
+            UI.notify(UI.t('segments.removed'), 'warning');
+          }
+          confirmTarget = null;
+          window.renderPage();
+        });
+      }
+
+      // Fechar pelo X / backdrop também limpa o estado da página.
+      document.querySelectorAll('#segment-modal [data-modal-close]').forEach((el) => {
+        el.addEventListener('click', () => { draft = null; });
+      });
+      document.querySelectorAll('#segment-confirm [data-modal-close]').forEach((el) => {
+        el.addEventListener('click', () => { confirmTarget = null; });
+      });
+
+      if (draft) wireEditor();
+    }
+
+    window.onModalClose = function () {
+      draft = null;
+      confirmTarget = null;
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

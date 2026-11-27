@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Visão geral — Prisma Analytics</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let view = {};
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AN.get();
+      const explore = AN.Explore.get();
+      const period = explore.period;
+
+      const segment = explore.appliedSegment ? Query.segmentById(st.segments, explore.appliedSegment) : undefined;
+      const users = Query.activeUsers(period);
+      const sessions = Query.sessionsTotal(period);
+      const revenue = Query.revenueTotal(period);
+      const conversion = Query.conversionRate(period);
+
+      view = {
+        period,
+        dau: Query.dauSeries(period),
+        revenueLine: Query.revenueSeries(period),
+        pages: Query.topPages(period),
+        sources: Query.trafficSources(period),
+        ranking: Query.topEvents(st.events, 6),
+      };
+
+      const maxEventVolume = Math.max(1, ...view.ranking.map((e) => e.volume));
+      const maxPageViews = Math.max(1, ...view.pages.map((p) => p.views));
+
+      const header = UI.pageHeader({
+        title: t('overview.title'),
+        subtitle: t('overview.subtitle'),
+        action:
+          '<div class="flex flex-wrap items-center gap-2">' + UI.periodSelector(period) +
+          '<a href="app-relatorios.html" class="inline-flex h-9 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' +
+          icon('download', { size: 16 }) + t('overview.export') + '</a></div>',
+      });
+
+      const segmentBanner = segment
+        ? '<div class="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm dark:border-brand-500/30 dark:bg-brand-500/10">' +
+          icon('filter', { size: 16, className: 'text-brand-500' }) +
+          '<span class="text-body">' + t('overview.segmentApplied', { name: esc(segment.name), users: UI.fmtNumber(segment.estimatedUsers) }) + '</span>' +
+          '<a href="app-segmentos.html" class="ml-auto text-xs font-medium text-brand-600 dark:text-brand-400">' + t('overview.manageSegments') + '</a></div>'
+        : '';
+
+      const kpis =
+        '<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">' +
+        UI.kpiCard({
+          title: t('overview.kpi.users'),
+          value: UI.fmtNumber(users),
+          icon: 'users',
+          accent: 'brand',
+          hint: t('overview.kpi.usersHint', { value: Query.avgSessionsPerUser(period) }),
+          delta: Query.deltaOf(Data.DAU_SERIES, period),
+        }) +
+        UI.kpiCard({
+          title: t('overview.kpi.sessions'),
+          value: UI.fmtVolume(sessions),
+          icon: 'activity',
+          accent: 'info',
+          hint: t('overview.kpi.sessionsHint', { value: UI.fmtNumber(sessions) }),
+          delta: Query.deltaOf(Data.SESSIONS_SERIES, period),
+        }) +
+        UI.kpiCard({
+          title: t('overview.kpi.conversion'),
+          value: UI.fmtPercent(conversion),
+          icon: 'trending-up',
+          accent: 'success',
+          hint: t('overview.kpi.conversionHint', {
+            upgrades: UI.fmtNumber(Query.upgradesTotal(period)),
+            signups: UI.fmtNumber(Query.signupsTotal(period)),
+          }),
+          delta: Query.deltaOf(Data.SIGNUPS_SERIES, period),
+        }) +
+        UI.kpiCard({
+          title: t('overview.kpi.revenue'),
+          value: UI.fmt(revenue),
+          icon: 'dollar',
+          accent: 'warning',
+          hint: t('overview.kpi.revenueHint', {
+            ticket: UI.fmt(Math.round(revenue / Math.max(1, Query.upgradesTotal(period)))),
+          }),
+          delta: Query.deltaOf(Data.REVENUE_SERIES, period),
+        }) +
+        '</div>';
+
+      const sourcesList =
+        '<ul class="mt-4 space-y-1.5 text-xs">' +
+        view.sources.map((s) =>
+          '<li class="flex items-center justify-between gap-2"><span class="truncate text-muted">' + esc(s.source) + '</span>' +
+          '<span class="shrink-0 font-medium text-heading">' + UI.fmtNumber(s.sessions) + '</span></li>'
+        ).join('') + '</ul>';
+
+      const row1 =
+        '<div class="mt-6 grid gap-6 xl:grid-cols-3">' +
+        UI.chartCard({
+          className: 'xl:col-span-2',
+          title: t('overview.charts.series'),
+          subtitle: t('overview.charts.seriesHint', { days: view.dau.length }),
+          body: '<div id="chart-series"></div>',
+        }) +
+        UI.chartCard({
+          title: t('overview.charts.sources'),
+          subtitle: t('overview.charts.sourcesHint'),
+          body: '<div id="chart-sources"></div>' + sourcesList,
+        }) +
+        '</div>';
+
+      const eventBars =
+        '<ul class="mt-5 space-y-4">' +
+        view.ranking.slice(0, 4).map((event) =>
+          UI.metricBar({
+            label: esc(event.label),
+            value: UI.fmtVolume(event.volume),
+            share: (event.volume / maxEventVolume) * 100,
+            hint: t('events.uniqueUsersShort', { value: UI.fmtNumber(event.uniqueUsers) }),
+          })
+        ).join('') + '</ul>';
+
+      const pagesTable =
+        '<div class="overflow-x-auto"><table class="w-full min-w-[420px] text-sm">' +
+        '<thead><tr class="border-b border-themed text-left text-xs uppercase tracking-wider text-muted">' +
+        '<th class="py-2 pr-4 font-medium">' + t('overview.pages.path') + '</th>' +
+        '<th class="py-2 pr-4 text-right font-medium">' + t('overview.pages.views') + '</th>' +
+        '<th class="py-2 pr-4 text-right font-medium">' + t('overview.pages.uniques') + '</th>' +
+        '<th class="py-2 text-right font-medium">' + t('overview.pages.time') + '</th></tr></thead>' +
+        '<tbody class="divide-y divide-[color:var(--tx-border)]">' +
+        view.pages.map((page) =>
+          '<tr><td class="py-2.5 pr-4"><code class="text-xs text-body">' + esc(page.path) + '</code>' +
+          '<div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">' +
+          '<div class="h-full rounded-full bg-brand-500" style="width:' + (page.views / maxPageViews) * 100 + '%"></div></div></td>' +
+          '<td class="py-2.5 pr-4 text-right font-medium text-heading">' + UI.fmtVolume(page.views) + '</td>' +
+          '<td class="py-2.5 pr-4 text-right text-muted">' + UI.fmtVolume(page.uniques) + '</td>' +
+          '<td class="py-2.5 text-right text-muted">' + UI.fmtSeconds(page.avgSeconds) + '</td></tr>'
+        ).join('') + '</tbody></table></div>';
+
+      const row2 =
+        '<div class="mt-6 grid gap-6 xl:grid-cols-2">' +
+        UI.chartCard({
+          title: t('overview.charts.topEvents'),
+          subtitle: t('overview.charts.topEventsHint'),
+          action: '<a href="app-eventos.html" class="text-xs font-medium text-brand-600 dark:text-brand-400">' + t('common.viewAll') + '</a>',
+          body: '<div id="chart-events"></div>' + eventBars,
+        }) +
+        UI.chartCard({
+          title: t('overview.charts.topPages'),
+          subtitle: t('overview.charts.topPagesHint'),
+          body: pagesTable,
+        }) +
+        '</div>';
+
+      document.getElementById('page').innerHTML = header + segmentBanner + kpis + row1 + row2;
+      renderCharts();
+    };
+
+    function renderCharts() {
+      const t = UI.t;
+
+      UI.chart('chart-series', {
+        chart: { type: 'area', height: 320 },
+        series: [
+          { name: t('overview.charts.dau'), data: view.dau.map((p) => p.value) },
+          { name: t('overview.charts.revenue'), data: view.revenueLine.map((p) => p.value) },
+        ],
+        colors: ['#465fff', '#12b76a'],
+        stroke: { curve: 'smooth', width: 2 },
+        fill: { type: 'gradient', gradient: { opacityFrom: 0.35, opacityTo: 0.03 } },
+        // Categorias já formatadas: o Apex chama o formatter também com valores
+        // fora da série, e Intl quebraria com data inválida.
+        xaxis: {
+          categories: view.dau.map((p) => UI.fmtDayMonth(p.date)),
+          type: 'category',
+          tickAmount: 8,
+          labels: { rotate: 0, hideOverlappingLabels: true },
+        },
+        // Receita anda em outra ordem de grandeza: eixo próprio à direita.
+        yaxis: [
+          { labels: { formatter: (v) => UI.fmtCompact(v) } },
+          { opposite: true, labels: { formatter: (v) => UI.fmtCompact(v) } },
+        ],
+        legend: { show: true, position: 'top', horizontalAlign: 'left' },
+      });
+
+      UI.chart('chart-sources', {
+        chart: { type: 'donut', height: 280 },
+        series: view.sources.map((s) => s.share),
+        labels: view.sources.map((s) => s.source),
+        colors: ['#465fff', '#12b76a', '#f79009', '#0ba5ec', '#7592ff', '#f04438'],
+        legend: { position: 'bottom' },
+        dataLabels: { enabled: true, formatter: (v) => Math.round(v) + '%' },
+        plotOptions: { pie: { donut: { size: '62%' } } },
+        tooltip: { y: { formatter: (v) => v + '%' } },
+      });
+
+      UI.chart('chart-events', {
+        chart: { type: 'bar', height: 300 },
+        series: [{ name: t('overview.charts.volume'), data: view.ranking.map((e) => e.volume) }],
+        plotOptions: { bar: { borderRadius: 6, columnWidth: '52%' } },
+        xaxis: {
+          categories: view.ranking.map((e) => e.label),
+          labels: { rotate: -35, trim: true, style: { fontSize: '11px' } },
+        },
+        yaxis: { labels: { formatter: (v) => UI.fmtCompact(v) } },
+        tooltip: { y: { formatter: (v) => UI.fmtNumber(v) } },
+      });
+    }
+
+    window.onPeriodChange = function (period) {
+      AN.Explore.setPeriod(period);
+      window.renderPage();
+    };
+    window.onThemeChange = renderCharts;
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

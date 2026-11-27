@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Alertas — Prisma Analytics</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const CHANNELS = ['email', 'slack', 'webhook'];
+    const OPERATORS = ['gt', 'lt'];
+    const CHANNEL_ICON = { email: 'mail', slack: 'slack', webhook: 'link' };
+
+    let draft = null;
+
+    const emptyDraft = () => ({
+      id: null,
+      name: '',
+      metric: Data.METRICS[0].key,
+      operator: 'lt',
+      threshold: '',
+      channel: 'email',
+      active: true,
+    });
+
+    function editorBody() {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const input = 'focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body';
+      return (
+        '<div class="space-y-5">' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('alerts.form.name') + '</label>' +
+        '<input data-draft-field="name" value="' + esc(draft.name) + '" placeholder="' + esc(t('alerts.form.namePlaceholder')) + '" class="' + input + '"/></div>' +
+        '<div class="grid gap-4 sm:grid-cols-3">' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('alerts.form.metric') + '</label>' +
+        '<select data-draft-field="metric" class="' + input + '">' +
+        Data.METRICS.map((m) => '<option value="' + m.key + '" ' + (draft.metric === m.key ? 'selected' : '') + '>' + t('metrics.' + m.key) + '</option>').join('') +
+        '</select></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('alerts.form.condition') + '</label>' +
+        '<select data-draft-field="operator" class="' + input + '">' +
+        OPERATORS.map((op) => '<option value="' + op + '" ' + (draft.operator === op ? 'selected' : '') + '>' + t('alertOperators.' + op) + '</option>').join('') +
+        '</select></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('alerts.form.threshold') + '</label>' +
+        '<input type="number" data-draft-field="threshold" value="' + esc(draft.threshold) + '" placeholder="7500" class="' + input + '"/></div></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('alerts.form.channel') + '</label>' +
+        '<div class="flex flex-wrap gap-2">' +
+        CHANNELS.map((channel) =>
+          '<button type="button" data-draft-channel="' + channel + '" class="inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition ' +
+          (draft.channel === channel
+            ? 'border-brand-500 bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400'
+            : 'border-themed text-body hover:bg-gray-50 dark:hover:bg-gray-800') + '">' +
+          icon(CHANNEL_ICON[channel], { size: 16 }) + t('alertChannels.' + channel) + '</button>'
+        ).join('') + '</div></div>' +
+        '<p class="rounded-lg bg-gray-50 px-3 py-2 text-xs text-muted dark:bg-gray-800/60">' + t('alerts.form.note') + '</p>' +
+        '</div>'
+      );
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AN.get();
+      const history = Query.triggerHistory(st.alerts);
+      const running = Query.activeAlerts(st.alerts);
+
+      const header = UI.pageHeader({
+        title: t('alerts.title'),
+        subtitle: t('alerts.subtitle'),
+        crumbs: [{ label: t('appNav.overview'), href: 'app.html', icon: 'dashboard' }, { label: t('appNav.alerts') }],
+        action:
+          '<button type="button" data-new-alert class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' +
+          icon('plus', { size: 16 }) + t('alerts.new') + '</button>',
+      });
+
+      const kpis =
+        '<div class="grid gap-4 sm:grid-cols-3">' +
+        UI.kpiCard({ title: t('alerts.kpi.rules'), value: st.alerts.length, icon: 'bell', accent: 'brand', hint: t('alerts.kpi.rulesHint', { value: running.length }) }) +
+        UI.kpiCard({ title: t('alerts.kpi.triggers'), value: Query.totalTriggers(st.alerts), icon: 'alert-triangle', accent: 'warning', hint: t('alerts.kpi.triggersHint') }) +
+        UI.kpiCard({ title: t('alerts.kpi.channels'), value: new Set(st.alerts.map((a) => a.channel)).size, icon: 'slack', accent: 'info', hint: t('alerts.kpi.channelsHint') }) +
+        '</div>';
+
+      const cards = st.alerts.length === 0
+        ? '<div class="surface-card rounded-2xl border lg:col-span-2">' + UI.emptyState({
+            icon: 'bell',
+            title: t('alerts.empty.title'),
+            description: t('alerts.empty.desc'),
+            action: '<button type="button" data-new-alert class="h-10 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + t('alerts.new') + '</button>',
+          }) + '</div>'
+        : st.alerts.map((rule) => UI.alertCard(rule)).join('');
+
+      const historyBody = history.length === 0
+        ? '<p class="rounded-xl border border-dashed border-themed px-4 py-8 text-center text-sm text-muted">' + t('alerts.history.empty') + '</p>'
+        : '<ul class="divide-y divide-[color:var(--tx-border)]">' +
+          history.map((entry) => {
+            const metric = Data.METRICS.find((m) => m.key === entry.rule.metric);
+            const unit = metric ? metric.unit : 'number';
+            return (
+              '<li class="flex items-start gap-3 py-3">' +
+              '<span class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warning-50 text-warning-600 dark:bg-warning-500/15">' + icon('alert-triangle', { size: 15 }) + '</span>' +
+              '<div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">' + esc(entry.rule.name) + '</p>' +
+              '<p class="mt-0.5 text-xs text-muted">' + t('alerts.history.entry', {
+                metric: t('metrics.' + entry.rule.metric),
+                value: UI.fmtMetric(entry.value, unit),
+                threshold: UI.fmtMetric(entry.rule.threshold, unit),
+              }) + '</p>' +
+              '<div class="mt-1.5 flex items-center gap-2"><span class="text-xs text-muted">' + UI.fmtDate(entry.at) + '</span>' +
+              UI.badge(t('alertChannels.' + entry.rule.channel), 'gray') + '</div></div></li>'
+            );
+          }).join('') + '</ul>';
+
+      const grid =
+        '<div class="mt-6 grid gap-6 xl:grid-cols-3">' +
+        '<div class="grid gap-5 lg:grid-cols-2 xl:col-span-2 xl:grid-cols-1 2xl:grid-cols-2">' + cards + '</div>' +
+        UI.chartCard({ title: t('alerts.history.title'), subtitle: t('alerts.history.subtitle'), body: historyBody }) +
+        '</div>';
+
+      const editor = UI.modal('alert-modal', {
+        title: draft && draft.id ? t('alerts.form.editTitle') : t('alerts.form.newTitle'),
+        subtitle: t('alerts.form.subtitle'),
+        size: 'lg',
+        body: draft ? editorBody() : '',
+        footer:
+          '<button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+          '<button type="button" data-save-alert class="h-10 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + t('common.save') + '</button>',
+      });
+
+      document.getElementById('page').innerHTML = header + kpis + grid + editor;
+      wire();
+      if (draft) UI.openModal('alert-modal');
+    };
+
+    function refreshEditor() {
+      const body = document.querySelector('#alert-modal [data-modal-body]');
+      if (body) {
+        body.innerHTML = editorBody();
+        wireEditor();
+      }
+    }
+
+    function save() {
+      const t = UI.t;
+      if (!draft || !draft.name.trim()) {
+        UI.notify(t('alerts.form.nameRequired'), 'error');
+        return;
+      }
+      const threshold = Number(draft.threshold);
+      if (draft.threshold === '' || !Number.isFinite(threshold)) {
+        UI.notify(t('alerts.form.thresholdRequired'), 'error');
+        return;
+      }
+      const payload = {
+        name: draft.name,
+        metric: draft.metric,
+        operator: draft.operator,
+        threshold,
+        channel: draft.channel,
+        active: draft.active,
+      };
+      if (draft.id) {
+        AN.updateAlert(draft.id, payload);
+        UI.notify(t('alerts.saved'), 'success');
+      } else {
+        AN.addAlert(payload);
+        UI.notify(t('alerts.created'), 'success');
+      }
+      draft = null;
+      window.renderPage();
+    }
+
+    function wireEditor() {
+      document.querySelectorAll('#alert-modal [data-draft-field]').forEach((el) => {
+        const handler = () => {
+          draft[el.getAttribute('data-draft-field')] = el.value;
+        };
+        el.addEventListener('input', handler);
+        el.addEventListener('change', handler);
+      });
+      document.querySelectorAll('#alert-modal [data-draft-channel]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          draft.channel = btn.getAttribute('data-draft-channel');
+          refreshEditor();
+        });
+      });
+    }
+
+    function wire() {
+      document.querySelectorAll('[data-new-alert]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          draft = emptyDraft();
+          window.renderPage();
+        });
+      });
+
+      document.querySelectorAll('[data-alert-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-alert');
+          const action = btn.getAttribute('data-alert-action');
+          const rule = Query.alertById(AN.get().alerts, id);
+          if (!rule) return;
+          if (action === 'toggle') {
+            AN.toggleAlert(id);
+            UI.notify(rule.active ? UI.t('alerts.paused') : UI.t('alerts.active'), 'info');
+          } else if (action === 'edit') {
+            draft = {
+              id: rule.id,
+              name: rule.name,
+              metric: rule.metric,
+              operator: rule.operator,
+              threshold: String(rule.threshold),
+              channel: rule.channel,
+              active: rule.active,
+            };
+          } else if (action === 'remove') {
+            AN.removeAlert(id);
+            UI.notify(UI.t('alerts.removed'), 'warning');
+          }
+          window.renderPage();
+        });
+      });
+
+      const saveBtn = document.querySelector('[data-save-alert]');
+      if (saveBtn) saveBtn.addEventListener('click', save);
+
+      document.querySelectorAll('#alert-modal [data-modal-close]').forEach((el) => {
+        el.addEventListener('click', () => { draft = null; });
+      });
+
+      if (draft) wireEditor();
+    }
+
+    window.onModalClose = function () {
+      draft = null;
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Eventos — Prisma Analytics</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const CATEGORIES = ['all', 'navegacao', 'aquisicao', 'ativacao', 'engajamento', 'receita'];
+
+    let search = '';
+    let category = 'all';
+    let selected = null;
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AN.get();
+      const period = AN.Explore.get().period;
+
+      const rows = Query.filterEvents(st.events, { search, category });
+      const days = Query.periodDays(period);
+      const totalEvents = Query.totalVolume(st.events, period);
+      const base = Query.activeUsers(period);
+      const scale = days / 30;
+
+      const header = UI.pageHeader({
+        title: t('events.title'),
+        subtitle: t('events.subtitle'),
+        crumbs: [{ label: t('appNav.overview'), href: 'app.html', icon: 'dashboard' }, { label: t('appNav.events') }],
+        action: UI.periodSelector(period),
+      });
+
+      const kpis =
+        '<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">' +
+        UI.kpiCard({ title: t('events.kpi.tracked'), value: st.events.length, icon: 'activity', accent: 'brand', hint: t('events.kpi.trackedHint') }) +
+        UI.kpiCard({ title: t('events.kpi.volume'), value: UI.fmtVolume(totalEvents), icon: 'bar-chart', accent: 'info', hint: t('events.kpi.volumeHint', { days }) }) +
+        UI.kpiCard({
+          title: t('events.kpi.perUser'),
+          value: UI.fmtNumber(Math.round(totalEvents / base)),
+          icon: 'user',
+          accent: 'success',
+          hint: t('events.kpi.perUserHint', { users: UI.fmtNumber(base) }),
+        }) +
+        UI.kpiCard({
+          title: t('events.kpi.quota'),
+          value: UI.fmtPercent((totalEvents / (days * 100000)) * 100),
+          icon: 'shield',
+          accent: 'warning',
+          hint: t('events.kpi.quotaHint'),
+        }) +
+        '</div>';
+
+      const filters = UI.filterBar({
+        search,
+        placeholder: t('events.searchPlaceholder'),
+        controls:
+          '<label class="flex items-center gap-2 text-sm text-muted"><span class="whitespace-nowrap">' + t('events.table.category') + '</span>' +
+          '<select data-filter-category class="focus-ring rounded-lg border border-themed bg-transparent px-3 py-2 text-sm text-body">' +
+          CATEGORIES.map((c) =>
+            '<option value="' + c + '" ' + (category === c ? 'selected' : '') + '>' + (c === 'all' ? t('common.all') : t('eventCategories.' + c)) + '</option>'
+          ).join('') + '</select></label>',
+      });
+
+      const table = rows.length === 0
+        ? '<div class="surface-card rounded-2xl border">' + UI.emptyState({
+            icon: 'search',
+            title: t('events.empty.title'),
+            description: t('events.empty.desc'),
+            action: '<button type="button" data-clear-filters class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + t('events.empty.cta') + '</button>',
+          }) + '</div>'
+        : UI.dataTable({
+            id: 'events-table',
+            rows,
+            pageSize: 8,
+            searchable: false,
+            columns: [
+              {
+                key: 'label',
+                header: t('events.table.event'),
+                render: (row) =>
+                  '<button type="button" data-event-open="' + row.id + '" class="text-left">' +
+                  '<span class="block font-medium text-heading">' + esc(row.label) + '</span>' +
+                  '<code class="text-xs text-muted">' + esc(row.name) + '</code></button>',
+              },
+              { key: 'category', header: t('events.table.category'), render: (row) => UI.categoryBadge(row.category) },
+              {
+                key: 'volume',
+                header: t('events.table.volume'),
+                render: (row) => '<span class="font-medium text-heading">' + UI.fmtVolume(Math.round(row.volume * scale)) + '</span>',
+              },
+              {
+                key: 'uniqueUsers',
+                header: t('events.table.users'),
+                render: (row) =>
+                  '<div><span class="text-body">' + UI.fmtNumber(Math.round(row.uniqueUsers * Math.min(1, scale))) + '</span>' +
+                  '<span class="ml-1.5 text-xs text-muted">' + UI.fmtPercent((row.uniqueUsers / Query.activeUsers('30d')) * 100) + '</span></div>',
+              },
+              { key: 'trend', header: t('events.table.trend'), render: (row) => UI.trendPill(row.trend, { size: 'sm' }) },
+              { header: t('events.table.sparkline'), sortable: false, render: (row) => UI.sparkline(row.sparkline) },
+              {
+                header: '',
+                sortable: false,
+                render: (row) =>
+                  '<button type="button" data-event-open="' + row.id + '" aria-label="' + t('events.detail.open') + '" class="flex h-9 w-9 items-center justify-center rounded-lg border border-themed text-muted transition hover:text-heading">' +
+                  icon('eye', { size: 16 }) + '</button>',
+              },
+            ],
+          });
+
+      const detailDrawer = UI.drawer('event-drawer', {
+        width: 'max-w-lg',
+        footer:
+          '<button type="button" data-copy-event class="inline-flex h-10 items-center gap-2 rounded-lg border border-themed px-4 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+          icon('copy', { size: 16 }) + t('events.detail.copy') + '</button>',
+      });
+
+      document.getElementById('page').innerHTML = header + kpis + '<div class="mt-6">' + filters + table + '</div>' + detailDrawer;
+
+      if (rows.length) UI.renderTable('events-table');
+      wire();
+    };
+
+    function drawerBody(event) {
+      const t = UI.t, esc = UI.esc;
+      return (
+        '<div class="space-y-6">' +
+        '<div class="flex flex-wrap items-center gap-2">' + UI.categoryBadge(event.category) + UI.trendPill(event.trend) + '</div>' +
+        '<div class="grid grid-cols-2 gap-3">' +
+        '<div class="rounded-xl border border-themed p-4"><p class="text-xs text-muted">' + t('events.table.volume') + '</p>' +
+        '<p class="mt-1 text-lg font-bold text-heading">' + UI.fmtNumber(event.volume) + '</p></div>' +
+        '<div class="rounded-xl border border-themed p-4"><p class="text-xs text-muted">' + t('events.table.users') + '</p>' +
+        '<p class="mt-1 text-lg font-bold text-heading">' + UI.fmtNumber(event.uniqueUsers) + '</p></div></div>' +
+        '<div><p class="mb-2 text-sm font-medium text-heading">' + t('events.detail.lastDays') + '</p>' +
+        '<div class="rounded-xl border border-themed p-4">' + UI.sparkline(event.sparkline, { width: 420, height: 72, color: '#465fff' }) + '</div></div>' +
+        '<div><p class="mb-3 text-sm font-medium text-heading">' + t('events.detail.properties') + '</p><ul class="space-y-3">' +
+        event.properties.map((property) =>
+          '<li class="rounded-xl border border-themed p-4"><div class="flex items-center justify-between gap-2">' +
+          '<code class="text-sm font-medium text-heading">' + esc(property.name) + '</code>' +
+          UI.badge(t('propertyTypes.' + property.type), 'gray') + '</div>' +
+          '<div class="mt-2 flex flex-wrap gap-1.5">' +
+          property.sample.map((value) => '<span class="rounded bg-gray-100 px-2 py-0.5 text-xs text-body dark:bg-gray-800">' + esc(value) + '</span>').join('') +
+          '</div></li>'
+        ).join('') + '</ul></div>' +
+        '<p class="rounded-lg bg-gray-50 px-3 py-2 text-xs text-muted dark:bg-gray-800/60">' + t('events.detail.note') + '</p>' +
+        '</div>'
+      );
+    }
+
+    function openDetail(id) {
+      const event = Query.eventById(AN.get().events, id);
+      if (!event) return;
+      selected = event;
+      const drawer = document.getElementById('event-drawer');
+      drawer.querySelector('[data-drawer-title]').textContent = event.label;
+      drawer.querySelector('[data-drawer-subtitle]').textContent = event.name;
+      drawer.querySelector('[data-drawer-body]').innerHTML = drawerBody(event);
+      UI.openDrawer('event-drawer');
+    }
+
+    function wire() {
+      const searchInput = document.querySelector('[data-filter-search]');
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          search = searchInput.value;
+          window.renderPage();
+          const next = document.querySelector('[data-filter-search]');
+          if (next) {
+            next.focus();
+            next.setSelectionRange(next.value.length, next.value.length);
+          }
+        });
+      }
+
+      const select = document.querySelector('[data-filter-category]');
+      if (select) {
+        select.addEventListener('change', () => {
+          category = select.value;
+          window.renderPage();
+        });
+      }
+
+      const clear = document.querySelector('[data-clear-filters]');
+      if (clear) {
+        clear.addEventListener('click', () => {
+          search = '';
+          category = 'all';
+          window.renderPage();
+        });
+      }
+
+      const copy = document.querySelector('[data-copy-event]');
+      if (copy) {
+        copy.addEventListener('click', () => {
+          if (selected) UI.notify(UI.t('events.detail.copied', { name: selected.name }), 'success');
+        });
+      }
+    }
+
+    // A tabela se redesenha ao ordenar/paginar: delegação cobre as linhas novas.
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-event-open]');
+      if (btn) openDetail(btn.getAttribute('data-event-open'));
+    });
+
+    window.onPeriodChange = function (period) {
+      AN.Explore.setPeriod(period);
+      window.renderPage();
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

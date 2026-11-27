@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Contato — Prisma Analytics</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const CHANNELS = [
+      { icon: 'mail', labelKey: 'contact.channels.email', value: 'contato@prisma.com' },
+      { icon: 'phone', labelKey: 'contact.channels.phone', value: '+55 11 4003-7788' },
+      { icon: 'map-pin', labelKey: 'contact.channels.address', value: 'Av. Faria Lima, 2200 — São Paulo, SP' },
+      { icon: 'clock', labelKey: 'contact.channels.hours', value: 'Seg a sex, 9h às 19h (BRT)' },
+    ];
+    const SUBJECTS = ['demo', 'pricing', 'migration', 'support', 'other'];
+
+    let values = { name: '', email: '', company: '', subject: 'demo', plan: '', volume: '', message: '', accept: false };
+    let errors = {};
+
+    /** Mesmas regras do schema Yup da versão React. */
+    function validate() {
+      const t = UI.t;
+      const e = {};
+      if (!values.name.trim()) e.name = t('validation.required');
+      else if (values.name.trim().length < 3) e.name = t('validation.min', { min: 3 });
+      if (!values.email.trim()) e.email = t('validation.required');
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) e.email = t('validation.email');
+      if (!values.company.trim()) e.company = t('validation.required');
+      if (!values.subject) e.subject = t('validation.required');
+      if (values.volume === '') e.volume = t('validation.required');
+      else if (!Number.isFinite(Number(values.volume)) || Number(values.volume) < 0) e.volume = t('validation.number');
+      if (!values.message.trim()) e.message = t('validation.required');
+      else if (values.message.trim().length < 20) e.message = t('validation.min', { min: 20 });
+      if (!values.accept) e.accept = t('validation.accept');
+      errors = e;
+      return Object.keys(e).length === 0;
+    }
+
+    function field(name, label, inner, hint) {
+      return (
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="f-' + name + '">' + label + '</label>' + inner +
+        (errors[name] ? '<p class="mt-1 text-xs text-error-500">' + errors[name] + '</p>' : hint ? '<p class="mt-1 text-xs text-muted">' + hint + '</p>' : '') +
+        '</div>'
+      );
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const input = 'focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body';
+
+      const form =
+        '<form data-contact class="space-y-5">' +
+        '<div class="grid gap-5 sm:grid-cols-2">' +
+        field('name', t('contact.form.name'), '<input id="f-name" name="name" value="' + esc(values.name) + '" placeholder="Marina Duarte" class="' + input + '"/>') +
+        field('email', t('contact.form.email'), '<input id="f-email" name="email" type="email" value="' + esc(values.email) + '" placeholder="marina@empresa.com" class="' + input + '"/>') +
+        '</div>' +
+        '<div class="grid gap-5 sm:grid-cols-2">' +
+        field('company', t('contact.form.company'), '<input id="f-company" name="company" value="' + esc(values.company) + '" placeholder="Empresa" class="' + input + '"/>') +
+        field('subject', t('contact.form.subject'),
+          '<select id="f-subject" name="subject" class="' + input + '">' +
+          SUBJECTS.map((s) => '<option value="' + s + '" ' + (values.subject === s ? 'selected' : '') + '>' + t('contact.subjects.' + s) + '</option>').join('') +
+          '</select>') +
+        '</div>' +
+        '<div class="grid gap-5 sm:grid-cols-2">' +
+        field('plan', t('contact.form.plan'),
+          '<select id="f-plan" name="plan" class="' + input + '"><option value="">' + t('contact.form.planPlaceholder') + '</option>' +
+          Data.PLANS.map((p) => '<option value="' + p.key + '" ' + (values.plan === p.key ? 'selected' : '') + '>' + t('plans.' + p.key + '.name') + '</option>').join('') +
+          '</select>') +
+        field('volume', t('contact.form.volume'), '<input id="f-volume" name="volume" type="number" min="0" value="' + esc(values.volume) + '" placeholder="500000" class="' + input + '"/>', t('contact.form.volumeHint')) +
+        '</div>' +
+        field('message', t('contact.form.message'), '<textarea id="f-message" name="message" rows="5" placeholder="' + esc(t('contact.form.messagePlaceholder')) + '" class="focus-ring w-full rounded-lg border border-themed bg-transparent px-3.5 py-3 text-sm text-body">' + esc(values.message) + '</textarea>') +
+        '<div><label class="flex items-start gap-2 text-sm text-body"><input type="checkbox" name="accept" ' + (values.accept ? 'checked' : '') + ' class="mt-0.5 h-4 w-4 rounded border-themed accent-brand-500"/>' + t('contact.form.accept') + '</label>' +
+        (errors.accept ? '<p class="mt-1 text-xs text-error-500">' + errors.accept + '</p>' : '') + '</div>' +
+        '<button type="submit" class="inline-flex h-12 items-center gap-2 rounded-xl bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' + t('contact.form.submit') + icon('arrow-right', { size: 18 }) + '</button>' +
+        '</form>';
+
+      const aside =
+        '<aside class="space-y-4 lg:col-span-2">' +
+        CHANNELS.map((c) =>
+          '<div class="surface-card flex gap-4 rounded-2xl border p-5">' +
+          '<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon(c.icon, { size: 20 }) + '</span>' +
+          '<div class="min-w-0"><p class="text-xs uppercase tracking-wider text-muted">' + t(c.labelKey) + '</p>' +
+          '<p class="mt-1 text-sm font-medium text-heading">' + esc(c.value) + '</p></div></div>'
+        ).join('') +
+        '<div class="surface-card rounded-2xl border p-5"><p class="text-sm font-semibold text-heading">' + t('contact.sla.title') + '</p>' +
+        '<p class="mt-1 text-sm text-muted">' + t('contact.sla.desc') + '</p>' +
+        '<ul class="mt-4 space-y-2 text-sm text-body">' +
+        ['first', 'demo', 'migration'].map((key) =>
+          '<li class="flex items-start gap-2">' + icon('clock', { size: 16, className: 'mt-0.5 shrink-0 text-brand-500' }) + t('contact.sla.items.' + key) + '</li>'
+        ).join('') + '</ul></div></aside>';
+
+      document.getElementById('page').innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16 lg:px-8">' +
+        '<header class="max-w-2xl"><p class="text-sm font-semibold uppercase tracking-wider text-brand-500">' + t('contact.eyebrow') + '</p>' +
+        '<h1 class="mt-2 font-bold text-heading text-title-sm sm:text-title-md">' + t('contact.title') + '</h1>' +
+        '<p class="mt-3 text-muted">' + t('contact.subtitle') + '</p></header>' +
+        '<div class="mt-10 grid gap-8 lg:grid-cols-5"><div class="lg:col-span-3">' +
+        '<div class="surface-card rounded-2xl border p-6 shadow-theme-sm md:p-8">' + form + '</div></div>' + aside + '</div></div>';
+
+      const el = document.querySelector('[data-contact]');
+      if (!el) return;
+      el.addEventListener('input', (e) => {
+        const target = e.target;
+        if (!target.name) return;
+        values[target.name] = target.type === 'checkbox' ? target.checked : target.value;
+      });
+      el.addEventListener('change', (e) => {
+        const target = e.target;
+        if (!target.name) return;
+        values[target.name] = target.type === 'checkbox' ? target.checked : target.value;
+      });
+      el.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!validate()) {
+          window.renderPage();
+          return;
+        }
+        UI.notify(UI.t('contact.success'), 'success');
+        values = { name: '', email: '', company: '', subject: 'demo', plan: '', volume: '', message: '', accept: false };
+        errors = {};
+        window.renderPage();
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

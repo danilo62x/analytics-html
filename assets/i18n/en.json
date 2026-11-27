@@ -1,0 +1,888 @@
+{
+  "brand": "Prisma Analytics",
+  "common": {
+    "search": "Search",
+    "noResults": "No results",
+    "previous": "Previous",
+    "next": "Next",
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "remove": "Delete",
+    "add": "Add",
+    "all": "All",
+    "theme": "Theme",
+    "loading": "Loading",
+    "actions": "Actions",
+    "status": "Status",
+    "viewAll": "View all",
+    "copy": "Copy",
+    "duplicate": "Duplicate",
+    "optional": "optional"
+  },
+  "nav": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "about": "About",
+    "contact": "Contact",
+    "trial": "Start free",
+    "login": "Sign in",
+    "dashboard": "Dashboard"
+  },
+  "appNav": {
+    "explore": "Explore",
+    "data": "Data",
+    "settingsSection": "Account",
+    "overview": "Overview",
+    "funnel": "Funnel",
+    "cohorts": "Cohorts",
+    "events": "Events",
+    "segments": "Segments",
+    "reports": "Reports",
+    "alerts": "Alerts",
+    "settings": "Settings",
+    "notifications": "Notifications",
+    "collapse": "Collapse menu",
+    "logout": "Sign out",
+    "proTitle": "Funnel builder",
+    "proDesc": "Find where users get stuck",
+    "openFunnel": "Open funnel"
+  },
+  "notifications": {
+    "alertFired": "Alert fired: {{name}}",
+    "reportReady": "Report ready: {{name}}",
+    "segmentGrew": "Segment grew: {{name}}",
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo": "{{count}} hours ago"
+  },
+  "auth": {
+    "loginTitle": "Sign in to Prisma",
+    "loginSubtitle": "Get to your product events, funnel and cohorts.",
+    "registerTitle": "Create account",
+    "registerSubtitle": "Start measuring your product in under ten minutes.",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "project": "Project",
+    "projectPlaceholder": "e.g. Store — Production",
+    "remember": "Keep me signed in",
+    "forgot": "Forgot password",
+    "loginCta": "Sign in",
+    "registerCta": "Create account",
+    "loggingIn": "Signing in…",
+    "noAccount": "No account yet?",
+    "hasAccount": "Already have an account?",
+    "loginLink": "Sign in",
+    "loginError": "Enter your email and password.",
+    "loginSuccess": "Welcome back",
+    "registerSuccess": "Account created",
+    "demoTitle": "Demo account",
+    "demoHint": "Mock auth: any email and password will get you in.",
+    "terms": "I accept the terms of use and the privacy policy."
+  },
+  "validation": {
+    "required": "Required field",
+    "email": "Invalid email",
+    "min": "Use at least {{min}} characters",
+    "number": "Enter a valid number",
+    "accept": "You need to accept to continue"
+  },
+  "explore": {
+    "period": "Period",
+    "periods": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days"
+    }
+  },
+  "eventCategories": {
+    "navegacao": "Navigation",
+    "aquisicao": "Acquisition",
+    "ativacao": "Activation",
+    "engajamento": "Engagement",
+    "receita": "Revenue"
+  },
+  "propertyTypes": {
+    "string": "string",
+    "number": "number",
+    "boolean": "boolean"
+  },
+  "operators": {
+    "eq": "is",
+    "neq": "is not",
+    "contains": "contains",
+    "gt": "is greater than",
+    "lt": "is less than"
+  },
+  "alertOperators": {
+    "gt": "above",
+    "lt": "below"
+  },
+  "alertChannels": {
+    "email": "Email",
+    "slack": "Slack",
+    "webhook": "Webhook"
+  },
+  "schedules": {
+    "nenhum": "Not scheduled",
+    "diario": "Daily",
+    "semanal": "Weekly",
+    "mensal": "Monthly"
+  },
+  "metrics": {
+    "activeUsers": "Active users",
+    "sessions": "Sessions",
+    "conversion": "Conversion",
+    "revenue": "Revenue",
+    "signups": "Sign-ups",
+    "retentionW1": "Week 1 retention",
+    "eventVolume": "Event volume"
+  },
+  "segmentProperties": {
+    "plano": "plan",
+    "origem": "source",
+    "dispositivo": "device",
+    "pais": "country",
+    "membros_do_projeto": "project members",
+    "dias_desde_cadastro": "days since sign-up",
+    "sessoes_14d": "sessions in 14 days",
+    "primeiro_evento": "first event"
+  },
+  "plans": {
+    "essencial": {
+      "name": "Essential",
+      "desc": "For teams starting to measure."
+    },
+    "crescimento": {
+      "name": "Growth",
+      "desc": "For teams running experiments every week."
+    },
+    "escala": {
+      "name": "Scale",
+      "desc": "For products with millions of events per month."
+    }
+  },
+  "features": {
+    "eyebrow": "Features",
+    "title": "Five questions your team asks every week",
+    "subtitle": "Funnel, cohorts, retention, segments and alerts. Each block below shows the real product screen, with the same data you get once you sign in.",
+    "previewLabel": "Product preview",
+    "funnels": {
+      "title": "Funnel",
+      "desc": "Pick the events, see where people stop.",
+      "long": "Build the funnel by ordering the events that matter. Each step shows how many arrived, how many dropped and how long they took to move on.",
+      "bullets": {
+        "0": "Reorderable steps, no query writing",
+        "1": "Median time between one step and the next",
+        "2": "Biggest drop highlighted automatically"
+      },
+      "callout": "In the default activation funnel, {{steps}} steps lead to {{rate}} end-to-end conversion."
+    },
+    "cohorts": {
+      "title": "Cohorts",
+      "desc": "Weekly matrix shaded by intensity.",
+      "long": "Each row is the group that signed up in a given week; each column, how many came back later. Cell shading shows at a glance where retention breaks.",
+      "bullets": {
+        "0": "Eight weekly cohorts side by side",
+        "1": "Toggle between percentage and users",
+        "2": "Weeks not observed yet stay empty"
+      }
+    },
+    "retention": {
+      "title": "Retention",
+      "desc": "The average curve that sums up every cohort.",
+      "long": "The curve weights each cohort by size, so a small week does not skew the result. This is the number that answers whether the product is actually improving.",
+      "bullets": {
+        "0": "Curve weighted by cohort size",
+        "1": "Best and worst week compared",
+        "2": "Week 1 and week 4 highlighted as KPIs"
+      }
+    },
+    "segments": {
+      "title": "Segments",
+      "desc": "Simple conditions, audience estimated on the spot.",
+      "long": "Combine property, operator and value to slice the base. The estimate updates as you type, and the segment can be applied across the other screens.",
+      "bullets": {
+        "0": "Visual condition builder",
+        "1": "Audience recalculated on every change",
+        "2": "Apply the segment to the funnel and overview"
+      }
+    },
+    "alerts": {
+      "title": "Alerts",
+      "desc": "A ping when a metric leaves its range.",
+      "long": "Set metric, condition and threshold. When the rule fires, the notice goes out by email, Slack or webhook — and stays in the history for later review.",
+      "bullets": {
+        "0": "Three channels: email, Slack and webhook",
+        "1": "Trigger history with the observed value",
+        "2": "Pause a rule without losing its setup"
+      }
+    },
+    "cta": {
+      "title": "Drop in the SDK today and see your first event in minutes",
+      "subtitle": "No credit card. Cancel whenever you want.",
+      "primary": "Create account",
+      "secondary": "See pricing"
+    }
+  },
+  "home": {
+    "hero": {
+      "badge": "Real-time ingestion, no sampling",
+      "title": "Stop arguing about opinions. Look at the funnel.",
+      "subtitle": "Prisma pulls your product events together and answers the three questions that stall every meeting: who activated, who came back and who paid.",
+      "cta": "Start for free",
+      "secondary": "See the features",
+      "note": "14-day trial, no card. One line of script to install."
+    },
+    "demo": {
+      "label": "Average daily active users",
+      "dau": "Active users",
+      "signups": "Sign-ups (×12)",
+      "window": "Window",
+      "peak": "Period peak",
+      "signupsTotal": "Sign-ups"
+    },
+    "stats": {
+      "users": "Active users in 30 days",
+      "sessions": "Sessions recorded",
+      "conversion": "Sign-ups that become paid plans",
+      "retention": "Week 1 retention"
+    },
+    "features": {
+      "eyebrow": "What you do here",
+      "title": "Four answers, one screen each",
+      "subtitle": "No SQL to write just to find out why sign-ups do not turn into usage.",
+      "all": "See every feature"
+    },
+    "social": {
+      "title": "Teams that swapped the spreadsheet for Prisma",
+      "subtitle": "Very different products, all with the same complaint before: the data existed, but nobody could answer anything with it.",
+      "lume": {
+        "quote": "In one afternoon we found that 62% of sign-ups never installed the SDK. We rewrote onboarding and activation jumped 18 points the next month.",
+        "role": "Head of Product, Lume"
+      },
+      "orbita": {
+        "quote": "The cohort matrix ended a six-month argument. You could see in the shading that retention always broke in week three.",
+        "role": "Co-founder, Órbita"
+      },
+      "verde": {
+        "quote": "I set up the revenue alert on Monday and it fired on Wednesday. We lost two hours of broken checkout instead of two days.",
+        "role": "Growth, Verde Casa"
+      }
+    },
+    "plans": {
+      "eyebrow": "Plans",
+      "title": "You pay for event volume, not per seat",
+      "compare": "Compare plans"
+    },
+    "cta": {
+      "title": "The next product meeting can start with a number",
+      "subtitle": "Drop in the script, send the first event and watch the funnel draw itself.",
+      "button": "Create a free account"
+    }
+  },
+  "landing": {
+    "footer": {
+      "tagline": "Product analytics without sampling: funnel, cohorts, retention and alerts in one place.",
+      "rights": "All rights reserved.",
+      "docs": "Docs",
+      "help": "Help",
+      "privacy": "Privacy"
+    }
+  },
+  "pricing": {
+    "eyebrow": "Pricing",
+    "title": "Predictable pricing, billed by event",
+    "subtitle": "Every plan includes funnel, cohorts and retention. What changes is how much you send and how many people use it.",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "annualDiscount": "−20% yearly",
+    "mostPopular": "Most chosen",
+    "perMonth": "/mo",
+    "includedEvents": "{{events}} events per month included",
+    "unlimited": "Unlimited",
+    "cta": "Get started",
+    "monthsValue": "{{months}} months",
+    "overageValue": "{{price}} per extra thousand",
+    "compare": {
+      "title": "Full comparison",
+      "subtitle": "The same table our sales team uses — no fine print later.",
+      "feature": "Feature"
+    },
+    "rows": {
+      "events": "Events per month",
+      "seats": "People in the project",
+      "retention": "History retained",
+      "funnels": "Funnel builder",
+      "cohorts": "Cohort matrix",
+      "export": "CSV, XLSX and PDF export",
+      "segments": "Saved segments",
+      "alerts": "Alert rules",
+      "schedule": "Scheduled email reports",
+      "sso": "SAML SSO",
+      "warehouse": "Data warehouse mirror",
+      "sla": "99.9% SLA and dedicated support",
+      "overage": "Events above the quota"
+    },
+    "features": {
+      "events": "{{events}} events per month",
+      "seats": "{{seats}} people in the project",
+      "retention": "{{months}} months of history",
+      "funnels": "Unlimited funnel builder",
+      "cohorts": "Cohort matrix and retention curve",
+      "export": "Export to CSV, XLSX and PDF",
+      "segments": "Saved, reusable segments",
+      "alerts": "Alerts by email, Slack and webhook",
+      "schedule": "Scheduled reports",
+      "sso": "SAML SSO and provisioning",
+      "sla": "99.9% SLA with dedicated support",
+      "warehouse": "Event mirror in your own warehouse"
+    },
+    "faq": {
+      "title": "Frequent questions",
+      "subtitle": "What our sales team hears most before closing.",
+      "q1": "What counts as an event?",
+      "a1": "Every SDK call you send — a page_view, an instrumented click, a server-side event. User identification and property updates do not count.",
+      "q2": "What happens if I go over the quota?",
+      "a2": "Nothing gets blocked. Overage is billed per thousand events at the end of the cycle, and we email you as soon as you hit 80% of the plan.",
+      "q3": "Can I switch plans mid-month?",
+      "a3": "Yes. The change applies immediately and the difference is prorated over the remaining days of the cycle.",
+      "q4": "Do you store personal data?",
+      "a4": "Only what you send. The SDK collects nothing on its own and we block a default list of properties, such as national IDs and card numbers.",
+      "q5": "Can I migrate history from another tool?",
+      "a5": "You can. We accept CSV import and ship scripts for the three most common tools out there. Migration is done together with our team.",
+      "q6": "Do I need a developer to install it?",
+      "a6": "For the website script, no: it is a single tag. For server or app events, yes — but the SDK ships examples in four languages."
+    }
+  },
+  "about": {
+    "eyebrow": "About",
+    "title": "We built the tool that was missing from our own desk",
+    "subtitle": "Prisma came out of a product team tired of waiting three days for a query that answered half the question.",
+    "pillars": {
+      "mission": {
+        "title": "Why we exist",
+        "desc": "A product team should not depend on the data team's queue to know whether the last release worked."
+      },
+      "method": {
+        "title": "How we work",
+        "desc": "One question per screen. If the answer needs three clicks and a spreadsheet, the screen is wrong and we rebuild it."
+      },
+      "promise": {
+        "title": "What we promise",
+        "desc": "No sampling, no numbers rounded for convenience and no reselling your data to anyone."
+      }
+    },
+    "history": {
+      "title": "How we got here",
+      "2019": {
+        "title": "A shared spreadsheet",
+        "desc": "Prisma's first funnel was a spreadsheet tab updated by hand every Monday morning."
+      },
+      "2021": {
+        "title": "First version installed outside",
+        "desc": "Three friendly products dropped in the SDK and sent the first two million events."
+      },
+      "2023": {
+        "title": "Cohorts and alerts",
+        "desc": "The retention matrix and alert rules landed in the product, and customer churn halved."
+      },
+      "2026": {
+        "title": "Sampling-free ingestion",
+        "desc": "We rewrote ingestion to handle spikes without dropping a single event, even on the cheapest plan."
+      }
+    },
+    "team": {
+      "title": "Who runs this",
+      "subtitle": "We are a small crew and we answer customers directly — whoever writes the code answers the ticket.",
+      "marina": {
+        "role": "Co-founder and product",
+        "bio": "Spent eight years on growth teams before deciding the same questions could be answered in fewer clicks."
+      },
+      "caio": {
+        "role": "Co-founder and data engineering",
+        "bio": "Looks after ingestion and storage. He is the one making sure the chart number matches the table number."
+      },
+      "bianca": {
+        "role": "Product design",
+        "bio": "Redrew the cohort matrix three times until it was readable on a small laptop screen."
+      },
+      "otavio": {
+        "role": "Customer success",
+        "bio": "Walks every new customer through instrumentation in the first two weeks, event by event."
+      }
+    },
+    "privacy": {
+      "title": "Where we stand on the data you send",
+      "desc": "Product analytics runs on sensitive data. We would rather write the rules down than pretend the subject does not exist.",
+      "cta": "Talk to the team",
+      "items": {
+        "ownership": {
+          "title": "The data is yours",
+          "desc": "You export everything whenever you want, in raw format, without asking anyone."
+        },
+        "noResale": {
+          "title": "We resell nothing",
+          "desc": "There is no aggregated market panel, no benchmark for sale and no media partnership using your events."
+        },
+        "anonymous": {
+          "title": "Anonymous by default",
+          "desc": "The SDK identifies users by a browser-generated id. Name and email only arrive if you send them on purpose."
+        },
+        "residency": {
+          "title": "You choose where it lives",
+          "desc": "Storage in Brazil or the European Union, set when the project is created, with no copy outside the region."
+        },
+        "deletion": {
+          "title": "Deletion within 30 days",
+          "desc": "Ask us to delete and we wipe it everywhere — backups included — within thirty days at most."
+        }
+      }
+    }
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Tell us what you need to measure",
+    "subtitle": "We reply within one business day. If you like, we can book a demo using your own instrumentation.",
+    "success": "Message sent. We will get back within one business day.",
+    "channels": {
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "hours": "Hours"
+    },
+    "subjects": {
+      "demo": "I want a demo",
+      "pricing": "Pricing question",
+      "migration": "Migrate from another tool",
+      "support": "Technical support",
+      "other": "Something else"
+    },
+    "form": {
+      "name": "Your name",
+      "email": "Work email",
+      "company": "Company",
+      "subject": "Subject",
+      "plan": "Plan you are eyeing",
+      "planPlaceholder": "Not sure yet",
+      "volume": "Events per month",
+      "volumeHint": "A rough estimate is fine; we adjust later.",
+      "message": "Message",
+      "messagePlaceholder": "Tell us which question you cannot answer today.",
+      "accept": "I allow the sales team to contact me about this message.",
+      "submit": "Send message"
+    },
+    "sla": {
+      "title": "Our turnaround",
+      "desc": "No bot in the middle: the team that runs the product answers you.",
+      "items": {
+        "first": "First reply within 1 business day",
+        "demo": "Demo booked within 3 days",
+        "migration": "Migration supported for 2 weeks"
+      }
+    }
+  },
+  "overview": {
+    "title": "Overview",
+    "subtitle": "The state of the product in the selected window, on the same base that feeds the funnel and cohorts.",
+    "export": "Export",
+    "segmentApplied": "Segment applied: {{name}} · {{users}} users",
+    "manageSegments": "Manage segments",
+    "kpi": {
+      "users": "Active users",
+      "usersHint": "{{value}} sessions per user",
+      "sessions": "Sessions",
+      "sessionsHint": "{{value}} in total",
+      "conversion": "Conversion",
+      "conversionHint": "{{upgrades}} out of {{signups}} sign-ups",
+      "revenue": "New revenue",
+      "revenueHint": "Average ticket of {{ticket}}"
+    },
+    "charts": {
+      "series": "Time series",
+      "seriesHint": "Last {{days}} days, day by day",
+      "dau": "Active users",
+      "revenue": "New revenue",
+      "sources": "Traffic source",
+      "sourcesHint": "Share of sessions in the period",
+      "topEvents": "Highest-volume events",
+      "topEventsHint": "Fires in the window, per event",
+      "volume": "Fires",
+      "topPages": "Most viewed pages",
+      "topPagesHint": "Views, unique users and average time"
+    },
+    "pages": {
+      "path": "Path",
+      "views": "Views",
+      "uniques": "Unique",
+      "time": "Avg. time"
+    }
+  },
+  "funnel": {
+    "title": "Funnel",
+    "subtitle": "Pick the events, arrange the order and see where people stop.",
+    "usersSeries": "Users",
+    "stepAdded": "Step added to the funnel",
+    "reset": "Funnel reset to default",
+    "resetCta": "Reset to default",
+    "segmentNote": "Steps are limited to the {{name}} segment.",
+    "kpi": {
+      "entered": "Entered the funnel",
+      "enteredHint": "Out of {{value}} active users",
+      "finished": "Completed",
+      "finishedHint": "After {{steps}} steps",
+      "conversion": "End-to-end conversion",
+      "conversionHint": "From the first to the last step",
+      "time": "Median time",
+      "timeHint": "From entry to completion"
+    },
+    "builder": {
+      "title": "Builder",
+      "subtitle": "Order matters: each step only counts who cleared the previous one.",
+      "add": "Add step",
+      "placeholder": "Pick an event…",
+      "noneLeft": "Every event is already in the funnel",
+      "moveUp": "Move step up",
+      "moveDown": "Move step down"
+    },
+    "chart": {
+      "title": "Conversion per step",
+      "subtitle": "Unique users in the {{period}} window"
+    },
+    "empty": {
+      "title": "Pick at least two steps",
+      "desc": "A funnel needs a starting point and a finish line before it says anything."
+    },
+    "table": {
+      "title": "Step-by-step breakdown",
+      "bottleneck": "Biggest drop at “{{label}}”, losing {{dropoff}}.",
+      "step": "Step",
+      "category": "Category",
+      "users": "Users",
+      "stepRate": "Step conversion",
+      "dropoff": "Drop-off",
+      "avgTime": "Avg. time"
+    }
+  },
+  "cohorts": {
+    "title": "Cohorts",
+    "subtitle": "Each row is the group that signed up in a week; each column, how many came back later.",
+    "pending": "Week not observed yet",
+    "cellTitle": "{{users}} users · {{pct}} of the cohort",
+    "modes": {
+      "percent": "Percentage",
+      "users": "Users"
+    },
+    "table": {
+      "cohort": "Cohort",
+      "size": "Size",
+      "week": "W{{n}}"
+    },
+    "kpi": {
+      "total": "Users in the cohorts",
+      "totalHint": "Across all {{value}} weeks",
+      "w1": "Week 1 retention",
+      "w1Hint": "Weighted average by size",
+      "w4": "Week 4 retention",
+      "w4Hint": "Where the curve usually settles",
+      "active": "Still active",
+      "activeHint": "In each cohort's last observed week"
+    },
+    "matrix": {
+      "title": "Weekly retention matrix",
+      "subtitle": "The darker the cell, the bigger the share of the cohort that came back.",
+      "note": "Recent cohorts have fewer weeks because there has not been time to observe the rest."
+    },
+    "legend": {
+      "low": "Lower",
+      "high": "Higher"
+    },
+    "curve": {
+      "title": "Retention curve",
+      "subtitle": "Average across every cohort, weighted by their size.",
+      "series": "Retention"
+    },
+    "detail": {
+      "title": "Cohort by cohort",
+      "subtitle": "Last observed week of each group",
+      "row": "Week {{week}}: {{pct}} · {{users}} users",
+      "best": "Best week 1: cohort from {{date}}, at {{pct}} retention."
+    }
+  },
+  "events": {
+    "title": "Events",
+    "subtitle": "Everything the SDK is sending, with volume, reach and the last fourteen days' trend.",
+    "searchPlaceholder": "Search by name or label",
+    "uniqueUsersShort": "{{value}} unique users",
+    "table": {
+      "event": "Event",
+      "category": "Category",
+      "volume": "Volume",
+      "users": "Users",
+      "trend": "Trend",
+      "sparkline": "14 days"
+    },
+    "kpi": {
+      "tracked": "Instrumented events",
+      "trackedHint": "All with declared properties",
+      "volume": "Ingested volume",
+      "volumeHint": "Across the last {{days}} days",
+      "perUser": "Events per user",
+      "perUserHint": "Over {{users}} active users",
+      "quota": "Plan usage",
+      "quotaHint": "Quota of 100k events per day"
+    },
+    "empty": {
+      "title": "No event matches this filter",
+      "desc": "Adjust the search or go back to every category.",
+      "cta": "Clear filters"
+    },
+    "detail": {
+      "open": "Open detail",
+      "copy": "Copy event name",
+      "copied": "{{name}} copied",
+      "lastDays": "Last 14 days",
+      "properties": "Properties sent",
+      "note": "The listed values are the most frequent ones observed in the 30-day window."
+    }
+  },
+  "segments": {
+    "title": "Segments",
+    "subtitle": "Saved slices of the base, ready to apply to the funnel and the overview.",
+    "new": "New segment",
+    "searchPlaceholder": "Search segment",
+    "applied": "Applied",
+    "appliedToast": "Segment {{name}} applied",
+    "apply": "Apply segment",
+    "clear": "Clear segment",
+    "cleared": "Segment cleared from the filter",
+    "created": "Segment created",
+    "createdAt": "Created on {{date}}",
+    "duplicated": "Segment duplicated",
+    "estimated": "Estimated audience",
+    "removed": "Segment deleted",
+    "saved": "Segment saved",
+    "shareOfBase": "{{share}} of the active base",
+    "kpi": {
+      "total": "Saved segments",
+      "totalHint": "Available on every screen",
+      "biggest": "Largest segment",
+      "biggestHint": "{{share}} of the active base",
+      "base": "Active base in 30 days",
+      "baseHint": "Ceiling for any estimate"
+    },
+    "builder": {
+      "where": "Where",
+      "and": "And",
+      "property": "Property",
+      "operator": "Operator",
+      "value": "Value",
+      "valuePlaceholder": "Value to compare",
+      "add": "Add condition",
+      "empty": "No condition: the segment takes the whole base."
+    },
+    "form": {
+      "newTitle": "New segment",
+      "editTitle": "Edit segment",
+      "subtitle": "The estimate is recalculated on every condition you change.",
+      "name": "Name",
+      "namePlaceholder": "e.g. Accounts at churn risk",
+      "nameRequired": "Give the segment a name",
+      "description": "Description",
+      "descriptionPlaceholder": "What this slice is for",
+      "conditions": "Conditions",
+      "preview": "Estimated audience"
+    },
+    "empty": {
+      "title": "No segments here",
+      "desc": "Create the first slice to compare behaviours side by side."
+    },
+    "remove": {
+      "title": "Delete segment",
+      "desc": "The “{{name}}” segment leaves every screen where it is applied. This cannot be undone."
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Saved views, email scheduling and export in three formats.",
+    "new": "New report",
+    "saved": "Report saved",
+    "created": "Report created",
+    "removed": "Report deleted",
+    "ran": "{{name}} generated just now",
+    "run": "Run now",
+    "lastRun": "Generated on {{date}}",
+    "noRecipients": "No recipients",
+    "kpi": {
+      "saved": "Saved reports",
+      "savedHint": "Ready to run any time",
+      "scheduled": "Scheduled",
+      "scheduledHint": "Sent automatically by email",
+      "recipients": "Distinct recipients",
+      "recipientsHint": "Across every list"
+    },
+    "tabs": {
+      "saved": "Saved",
+      "schedule": "Schedule",
+      "export": "Export"
+    },
+    "table": {
+      "report": "Report",
+      "frequency": "Frequency",
+      "recipients": "Recipients",
+      "lastRun": "Last run"
+    },
+    "schedule": {
+      "desc": "Scheduled reports go out overnight, in the project time zone, and land ready in the inbox.",
+      "empty": "No scheduled reports yet."
+    },
+    "export": {
+      "desc": "Export the current view to work outside the tool.",
+      "note": "Export is mocked in this template: no file is actually generated.",
+      "started": "{{format}} export started",
+      "csv": "Row by row, spreadsheet ready",
+      "xlsx": "With one tab per metric",
+      "pdf": "With the charts rendered"
+    },
+    "form": {
+      "newTitle": "New report",
+      "editTitle": "Edit report",
+      "subtitle": "Pick the metric, the window and who should get it.",
+      "name": "Name",
+      "namePlaceholder": "e.g. Weekly product digest",
+      "nameRequired": "Give the report a name",
+      "description": "Description",
+      "metric": "Metric",
+      "period": "Window",
+      "schedule": "Frequency",
+      "recipients": "Recipients",
+      "recipientsHint": "Separate emails with commas."
+    },
+    "empty": {
+      "title": "No saved reports",
+      "desc": "Save a view so you do not redo the same analysis every week."
+    }
+  },
+  "alerts": {
+    "title": "Alerts",
+    "subtitle": "Rules that watch the metrics and ping the team when a number leaves its range.",
+    "new": "New rule",
+    "active": "Active",
+    "paused": "Paused",
+    "saved": "Rule saved",
+    "created": "Rule created",
+    "removed": "Rule deleted",
+    "ruleSummary": "Notify when {{metric}} goes {{operator}} {{value}}",
+    "triggerCount": "{{value}} triggers",
+    "lastTrigger": "Last triggered on {{date}}, at {{value}}",
+    "neverTriggered": "Has not fired since it was created.",
+    "kpi": {
+      "rules": "Rules configured",
+      "rulesHint": "{{value}} watching right now",
+      "triggers": "Triggers in the period",
+      "triggersHint": "Across every rule",
+      "channels": "Channels in use",
+      "channelsHint": "Email, Slack and webhook"
+    },
+    "history": {
+      "title": "Trigger history",
+      "subtitle": "From newest to oldest",
+      "empty": "No triggers recorded.",
+      "entry": "{{metric}} hit {{value}} against a {{threshold}} threshold"
+    },
+    "form": {
+      "newTitle": "New alert rule",
+      "editTitle": "Edit rule",
+      "subtitle": "Metric, condition, threshold and where the notice goes.",
+      "name": "Rule name",
+      "namePlaceholder": "e.g. Drop in active users",
+      "nameRequired": "Give the rule a name",
+      "metric": "Metric",
+      "condition": "Condition",
+      "threshold": "Threshold",
+      "thresholdRequired": "Enter a numeric threshold",
+      "channel": "Notification channel",
+      "note": "The check runs hourly and each rule notifies at most once a day."
+    },
+    "empty": {
+      "title": "No rules configured",
+      "desc": "Create the first rule to catch the problem before your customer does."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Profile, project, API keys, notifications and appearance.",
+    "saved": "Preference saved",
+    "tabs": {
+      "profile": "Profile",
+      "project": "Project",
+      "apiKeys": "API keys",
+      "notifications": "Notifications",
+      "appearance": "Appearance"
+    },
+    "profile": {
+      "title": "Your details",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role in the project",
+      "saved": "Profile updated"
+    },
+    "project": {
+      "title": "Active project",
+      "name": "Project name",
+      "timezone": "Time zone",
+      "sampling": "Sampling",
+      "samplingHint": "Keep it at 100% so no event is lost.",
+      "saved": "Project updated"
+    },
+    "apiKeys": {
+      "title": "API keys",
+      "desc": "The public key goes in the browser; the secret one, servers only.",
+      "reveal": "Reveal",
+      "hide": "Hide",
+      "copied": "Key copied",
+      "public": "Public",
+      "secret": "Secret",
+      "meta": "Created on {{created}} · used on {{used}}",
+      "warning": "Never put the secret key in browser code — it grants write access to the project."
+    },
+    "notifications": {
+      "title": "When Prisma should reach out",
+      "alertFired": "Alert fired",
+      "alertFiredDesc": "Immediate notice when a rule leaves its range.",
+      "weeklyDigest": "Weekly digest",
+      "weeklyDigestDesc": "Monday morning, with last week's numbers.",
+      "quotaWarning": "Quota warning",
+      "quotaWarningDesc": "When usage goes past 80% of the plan.",
+      "newMember": "New person in the project",
+      "newMemberDesc": "When someone accepts the project invite."
+    },
+    "appearance": {
+      "title": "Appearance and language",
+      "desc": "Preferences are stored in this browser.",
+      "darkMode": "Dark mode",
+      "darkModeHint": "Applies to the public site and the product.",
+      "language": "Language",
+      "resetTitle": "Restore demo data",
+      "resetDesc": "Rolls segments, reports and alerts back to the template's original state.",
+      "resetCta": "Restore",
+      "resetDone": "Demo data restored"
+    }
+  },
+  "cookie": {
+    "title": "We use cookies",
+    "desc": "Only what we need to remember your session and chosen language.",
+    "policy": "Privacy policy",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "notFound": {
+    "title": "This route does not exist",
+    "desc": "The address changed or never existed. Head back to the overview and go from there.",
+    "back": "Back to the dashboard",
+    "home": "Go to the home page"
+  }
+}

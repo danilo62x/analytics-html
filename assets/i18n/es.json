@@ -1,0 +1,888 @@
+{
+  "brand": "Prisma Analytics",
+  "common": {
+    "search": "Buscar",
+    "noResults": "Sin resultados",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "back": "Volver",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "confirm": "Confirmar",
+    "edit": "Editar",
+    "remove": "Eliminar",
+    "add": "Añadir",
+    "all": "Todas",
+    "theme": "Tema",
+    "loading": "Cargando",
+    "actions": "Acciones",
+    "status": "Estado",
+    "viewAll": "Ver todo",
+    "copy": "Copiar",
+    "duplicate": "Duplicar",
+    "optional": "opcional"
+  },
+  "nav": {
+    "features": "Funciones",
+    "pricing": "Precios",
+    "about": "Nosotros",
+    "contact": "Contacto",
+    "trial": "Probar gratis",
+    "login": "Entrar",
+    "dashboard": "Panel"
+  },
+  "appNav": {
+    "explore": "Exploración",
+    "data": "Datos",
+    "settingsSection": "Cuenta",
+    "overview": "Visión general",
+    "funnel": "Embudo",
+    "cohorts": "Cohortes",
+    "events": "Eventos",
+    "segments": "Segmentos",
+    "reports": "Informes",
+    "alerts": "Alertas",
+    "settings": "Configuración",
+    "notifications": "Notificaciones",
+    "collapse": "Contraer menú",
+    "logout": "Salir",
+    "proTitle": "Constructor de embudo",
+    "proDesc": "Descubre dónde se traban los usuarios",
+    "openFunnel": "Abrir embudo"
+  },
+  "notifications": {
+    "alertFired": "Alerta disparada: {{name}}",
+    "reportReady": "Informe listo: {{name}}",
+    "segmentGrew": "El segmento creció: {{name}}",
+    "minutesAgo": "Hace {{count}} min",
+    "hoursAgo": "Hace {{count}} horas"
+  },
+  "auth": {
+    "loginTitle": "Entrar en Prisma",
+    "loginSubtitle": "Accede a los eventos, el embudo y las cohortes de tu producto.",
+    "registerTitle": "Crear cuenta",
+    "registerSubtitle": "Empieza a medir tu producto en menos de diez minutos.",
+    "email": "Correo",
+    "password": "Contraseña",
+    "name": "Nombre",
+    "project": "Proyecto",
+    "projectPlaceholder": "Ej.: Tienda — Producción",
+    "remember": "Mantener sesión",
+    "forgot": "Olvidé la contraseña",
+    "loginCta": "Entrar",
+    "registerCta": "Crear cuenta",
+    "loggingIn": "Entrando…",
+    "noAccount": "¿Aún no tienes cuenta?",
+    "hasAccount": "¿Ya tienes cuenta?",
+    "loginLink": "Entrar",
+    "loginError": "Ingresa correo y contraseña.",
+    "loginSuccess": "Bienvenido de nuevo",
+    "registerSuccess": "Cuenta creada",
+    "demoTitle": "Cuenta de demostración",
+    "demoHint": "Autenticación ficticia: cualquier correo y contraseña sirven.",
+    "terms": "Acepto los términos de uso y la política de privacidad."
+  },
+  "validation": {
+    "required": "Campo obligatorio",
+    "email": "Correo inválido",
+    "min": "Usa al menos {{min}} caracteres",
+    "number": "Ingresa un número válido",
+    "accept": "Debes aceptar para continuar"
+  },
+  "explore": {
+    "period": "Periodo",
+    "periods": {
+      "7d": "7 días",
+      "30d": "30 días",
+      "90d": "90 días"
+    }
+  },
+  "eventCategories": {
+    "navegacao": "Navegación",
+    "aquisicao": "Adquisición",
+    "ativacao": "Activación",
+    "engajamento": "Interacción",
+    "receita": "Ingresos"
+  },
+  "propertyTypes": {
+    "string": "texto",
+    "number": "número",
+    "boolean": "booleano"
+  },
+  "operators": {
+    "eq": "es igual a",
+    "neq": "es distinto de",
+    "contains": "contiene",
+    "gt": "es mayor que",
+    "lt": "es menor que"
+  },
+  "alertOperators": {
+    "gt": "por encima de",
+    "lt": "por debajo de"
+  },
+  "alertChannels": {
+    "email": "Correo",
+    "slack": "Slack",
+    "webhook": "Webhook"
+  },
+  "schedules": {
+    "nenhum": "Sin programación",
+    "diario": "Diario",
+    "semanal": "Semanal",
+    "mensal": "Mensual"
+  },
+  "metrics": {
+    "activeUsers": "Usuarios activos",
+    "sessions": "Sesiones",
+    "conversion": "Conversión",
+    "revenue": "Ingresos",
+    "signups": "Registros",
+    "retentionW1": "Retención semana 1",
+    "eventVolume": "Volumen de eventos"
+  },
+  "segmentProperties": {
+    "plano": "plan",
+    "origem": "origen",
+    "dispositivo": "dispositivo",
+    "pais": "país",
+    "membros_do_projeto": "miembros del proyecto",
+    "dias_desde_cadastro": "días desde el registro",
+    "sessoes_14d": "sesiones en 14 días",
+    "primeiro_evento": "primer evento"
+  },
+  "plans": {
+    "essencial": {
+      "name": "Esencial",
+      "desc": "Para el equipo que empieza a medir."
+    },
+    "crescimento": {
+      "name": "Crecimiento",
+      "desc": "Para quien ya corre experimentos cada semana."
+    },
+    "escala": {
+      "name": "Escala",
+      "desc": "Para productos con millones de eventos al mes."
+    }
+  },
+  "features": {
+    "eyebrow": "Funciones",
+    "title": "Cinco preguntas que el equipo hace cada semana",
+    "subtitle": "Embudo, cohortes, retención, segmentos y alertas. Cada bloque muestra la pantalla real del producto, con los mismos datos que ves al entrar.",
+    "previewLabel": "Muestra del producto",
+    "funnels": {
+      "title": "Embudo",
+      "desc": "Elige los eventos y ve dónde se detienen.",
+      "long": "Arma el embudo ordenando los eventos que importan. Cada etapa muestra cuántos llegaron, cuántos cayeron y cuánto tardaron en avanzar.",
+      "bullets": {
+        "0": "Etapas reordenables, sin escribir consultas",
+        "1": "Tiempo medio entre una etapa y la siguiente",
+        "2": "Caída destacada en la etapa más crítica"
+      },
+      "callout": "En el embudo de activación por defecto, {{steps}} etapas llevan a {{rate}} de conversión de punta a punta."
+    },
+    "cohorts": {
+      "title": "Cohortes",
+      "desc": "Matriz semanal con color por intensidad.",
+      "long": "Cada fila es el grupo que entró en una semana; cada columna, cuántos volvieron. El color de la celda muestra de lejos dónde se rompe la retención.",
+      "bullets": {
+        "0": "Ocho cohortes semanales lado a lado",
+        "1": "Alterna entre porcentaje y usuarios",
+        "2": "Las semanas aún no observadas quedan vacías"
+      }
+    },
+    "retention": {
+      "title": "Retención",
+      "desc": "La curva media que resume todas las cohortes.",
+      "long": "La curva pondera cada cohorte por su tamaño, así una semana pequeña no distorsiona el resultado. Es el número que dice si el producto realmente mejora.",
+      "bullets": {
+        "0": "Curva ponderada por el tamaño de la cohorte",
+        "1": "Comparación entre la mejor y la peor semana",
+        "2": "Semana 1 y semana 4 destacadas como KPI"
+      }
+    },
+    "segments": {
+      "title": "Segmentos",
+      "desc": "Condiciones simples, audiencia estimada al instante.",
+      "long": "Combina propiedad, operador y valor para recortar la base. La estimación se actualiza mientras escribes y el segmento se aplica a las demás pantallas.",
+      "bullets": {
+        "0": "Constructor visual de condiciones",
+        "1": "Audiencia recalculada en cada cambio",
+        "2": "Aplica el segmento al embudo y a la visión general"
+      }
+    },
+    "alerts": {
+      "title": "Alertas",
+      "desc": "Avisos cuando la métrica sale del rango.",
+      "long": "Define métrica, condición y umbral. Cuando la regla se dispara, el aviso sale por correo, Slack o webhook — y queda en el historial.",
+      "bullets": {
+        "0": "Tres canales: correo, Slack y webhook",
+        "1": "Historial de disparos con el valor observado",
+        "2": "Pausa la regla sin perder la configuración"
+      }
+    },
+    "cta": {
+      "title": "Instala el SDK hoy y ve tu primer evento en minutos",
+      "subtitle": "Sin tarjeta de crédito. Cancela cuando quieras.",
+      "primary": "Crear cuenta",
+      "secondary": "Ver planes"
+    }
+  },
+  "home": {
+    "hero": {
+      "badge": "Ingesta en tiempo real, sin muestreo",
+      "title": "Deja de discutir opiniones. Mira el embudo.",
+      "subtitle": "Prisma reúne los eventos de tu producto y responde las tres preguntas que traban cualquier reunión: quién activó, quién volvió y quién pagó.",
+      "cta": "Empezar gratis",
+      "secondary": "Ver las funciones",
+      "note": "14 días de prueba, sin tarjeta. Instalación en una línea de script."
+    },
+    "demo": {
+      "label": "Promedio de usuarios activos por día",
+      "dau": "Usuarios activos",
+      "signups": "Registros (×12)",
+      "window": "Ventana",
+      "peak": "Pico del periodo",
+      "signupsTotal": "Registros"
+    },
+    "stats": {
+      "users": "Usuarios activos en 30 días",
+      "sessions": "Sesiones registradas",
+      "conversion": "Registros que se vuelven plan pago",
+      "retention": "Retención en la semana 1"
+    },
+    "features": {
+      "eyebrow": "Qué haces aquí",
+      "title": "Cuatro respuestas, una pantalla cada una",
+      "subtitle": "Nada de escribir SQL para descubrir por qué el registro no se vuelve uso.",
+      "all": "Ver todas las funciones"
+    },
+    "social": {
+      "title": "Equipos que cambiaron la hoja de cálculo por Prisma",
+      "subtitle": "Productos muy distintos, todos con la misma queja antes: el dato existía, pero nadie podía responder nada con él.",
+      "lume": {
+        "quote": "En una tarde descubrimos que el 62% de los registros nunca instalaba el SDK. Reescribimos el onboarding y la activación subió 18 puntos al mes siguiente.",
+        "role": "Head de producto, Lume"
+      },
+      "orbita": {
+        "quote": "La matriz de cohortes acabó con una discusión de seis meses. Se veía en el color que la retención caía siempre en la tercera semana.",
+        "role": "Cofundador, Órbita"
+      },
+      "verde": {
+        "quote": "Configuré la alerta de ingresos un lunes y se disparó el miércoles. Perdimos dos horas de checkout roto en vez de dos días.",
+        "role": "Growth, Verde Casa"
+      }
+    },
+    "plans": {
+      "eyebrow": "Planes",
+      "title": "Pagas por volumen de eventos, no por asiento",
+      "compare": "Comparar planes"
+    },
+    "cta": {
+      "title": "La próxima reunión de producto puede empezar con un número",
+      "subtitle": "Instala el script, envía el primer evento y mira el embudo dibujarse solo.",
+      "button": "Crear cuenta gratis"
+    }
+  },
+  "landing": {
+    "footer": {
+      "tagline": "Analítica de producto sin muestreo: embudo, cohortes, retención y alertas en un solo lugar.",
+      "rights": "Todos los derechos reservados.",
+      "docs": "Documentación",
+      "help": "Ayuda",
+      "privacy": "Privacidad"
+    }
+  },
+  "pricing": {
+    "eyebrow": "Precios",
+    "title": "Precio previsible, cobrado por evento",
+    "subtitle": "Todos los planes incluyen embudo, cohortes y retención. Lo que cambia es cuánto envías y cuántas personas lo usan.",
+    "monthly": "Mensual",
+    "annual": "Anual",
+    "annualDiscount": "−20% anual",
+    "mostPopular": "Más elegido",
+    "perMonth": "/mes",
+    "includedEvents": "{{events}} eventos por mes incluidos",
+    "unlimited": "Ilimitado",
+    "cta": "Empezar ahora",
+    "monthsValue": "{{months}} meses",
+    "overageValue": "{{price}} por mil extra",
+    "compare": {
+      "title": "Comparativa completa",
+      "subtitle": "La misma tabla que usa el equipo comercial — sin letra pequeña después.",
+      "feature": "Función"
+    },
+    "rows": {
+      "events": "Eventos por mes",
+      "seats": "Personas en el proyecto",
+      "retention": "Historial guardado",
+      "funnels": "Constructor de embudo",
+      "cohorts": "Matriz de cohortes",
+      "export": "Exportación CSV, XLSX y PDF",
+      "segments": "Segmentos guardados",
+      "alerts": "Reglas de alerta",
+      "schedule": "Informe programado por correo",
+      "sso": "SSO con SAML",
+      "warehouse": "Espejo en el data warehouse",
+      "sla": "SLA de 99,9% y soporte dedicado",
+      "overage": "Evento por encima de la franquicia"
+    },
+    "features": {
+      "events": "{{events}} eventos por mes",
+      "seats": "{{seats}} personas en el proyecto",
+      "retention": "{{months}} meses de historial",
+      "funnels": "Constructor de embudo ilimitado",
+      "cohorts": "Matriz de cohortes y curva de retención",
+      "export": "Exportación en CSV, XLSX y PDF",
+      "segments": "Segmentos guardados y reutilizables",
+      "alerts": "Alertas por correo, Slack y webhook",
+      "schedule": "Informes programados",
+      "sso": "SSO con SAML y aprovisionamiento",
+      "sla": "SLA de 99,9% con soporte dedicado",
+      "warehouse": "Espejo de eventos en tu warehouse"
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "subtitle": "Lo que más escucha el equipo comercial antes de cerrar.",
+      "q1": "¿Qué cuenta como un evento?",
+      "a1": "Cada llamada del SDK que envías — un page_view, un clic instrumentado, un evento de servidor. La identificación de usuario y la actualización de propiedades no cuentan.",
+      "q2": "¿Qué pasa si supero la franquicia?",
+      "a2": "No se bloquea nada. El excedente se cobra por mil eventos al final del ciclo, y te avisamos por correo al llegar al 80% del plan.",
+      "q3": "¿Puedo cambiar de plan a mitad de mes?",
+      "a3": "Sí. El cambio aplica de inmediato y la diferencia se prorratea por los días restantes del ciclo.",
+      "q4": "¿Guardan datos personales?",
+      "a4": "Solo lo que envíes. El SDK no recoge nada por su cuenta y bloqueamos por defecto propiedades como documentos de identidad y tarjetas.",
+      "q5": "¿Se puede migrar el historial de otra herramienta?",
+      "a5": "Sí. Aceptamos importación en CSV y tenemos scripts listos para las tres herramientas más comunes. La migración se hace junto a nuestro equipo.",
+      "q6": "¿Necesito un desarrollador para instalarlo?",
+      "a6": "Para el script del sitio, no: es una sola etiqueta. Para eventos de servidor o de app, sí — pero el SDK trae ejemplos en cuatro lenguajes."
+    }
+  },
+  "about": {
+    "eyebrow": "Nosotros",
+    "title": "Hicimos la herramienta que nos faltaba en nuestra propia mesa",
+    "subtitle": "Prisma nació de un equipo de producto cansado de esperar tres días por una consulta que respondía media pregunta.",
+    "pillars": {
+      "mission": {
+        "title": "Por qué existimos",
+        "desc": "Un equipo de producto no debería depender de la cola del equipo de datos para saber si la última entrega funcionó."
+      },
+      "method": {
+        "title": "Cómo trabajamos",
+        "desc": "Una pregunta por pantalla. Si la respuesta necesita tres clics y una hoja de cálculo, la pantalla está mal y la rehacemos."
+      },
+      "promise": {
+        "title": "Qué prometemos",
+        "desc": "Sin muestreo, sin números redondeados por conveniencia y sin revender tus datos a nadie."
+      }
+    },
+    "history": {
+      "title": "Cómo llegamos aquí",
+      "2019": {
+        "title": "Una hoja de cálculo compartida",
+        "desc": "El primer embudo de Prisma fue una pestaña de hoja de cálculo actualizada a mano cada lunes."
+      },
+      "2021": {
+        "title": "Primera versión instalada fuera de casa",
+        "desc": "Tres productos amigos instalaron el SDK y enviaron los primeros dos millones de eventos."
+      },
+      "2023": {
+        "title": "Cohortes y alertas",
+        "desc": "La matriz de retención y las reglas de alerta entraron al producto, y el churn de clientes cayó a la mitad."
+      },
+      "2026": {
+        "title": "Ingesta sin muestreo",
+        "desc": "Reescribimos la ingesta para soportar picos sin descartar ningún evento, ni en el plan más barato."
+      }
+    },
+    "team": {
+      "title": "Quién lo lleva",
+      "subtitle": "Somos pocos y atendemos al cliente directamente — quien escribe el código responde el ticket.",
+      "marina": {
+        "role": "Cofundadora y producto",
+        "bio": "Pasó ocho años en equipos de crecimiento antes de decidir que las mismas preguntas se podían responder en menos clics."
+      },
+      "caio": {
+        "role": "Cofundador e ingeniería de datos",
+        "bio": "Cuida la ingesta y el almacenamiento. Es quien garantiza que el número del gráfico coincida con el de la tabla."
+      },
+      "bianca": {
+        "role": "Diseño de producto",
+        "bio": "Rediseñó la matriz de cohortes tres veces hasta que fue legible en una pantalla pequeña."
+      },
+      "otavio": {
+        "role": "Éxito del cliente",
+        "bio": "Acompaña la instrumentación de cada cliente nuevo en las dos primeras semanas, evento por evento."
+      }
+    },
+    "privacy": {
+      "title": "Nuestra postura sobre los datos que envías",
+      "desc": "La analítica de producto vive de datos sensibles. Preferimos dejar las reglas por escrito antes que fingir que el tema no existe.",
+      "cta": "Hablar con el equipo",
+      "items": {
+        "ownership": {
+          "title": "El dato es tuyo",
+          "desc": "Exportas todo cuando quieras, en formato bruto, sin pedirle permiso a nadie."
+        },
+        "noResale": {
+          "title": "No revendemos nada",
+          "desc": "No hay panel agregado de mercado, ni benchmark en venta, ni acuerdo de medios con tus eventos."
+        },
+        "anonymous": {
+          "title": "Anónimo por defecto",
+          "desc": "El SDK identifica con un id generado en el navegador. Nombre y correo solo entran si los envías a propósito."
+        },
+        "residency": {
+          "title": "Eliges dónde se guarda",
+          "desc": "Almacenamiento en Brasil o en la Unión Europea, definido al crear el proyecto y sin copia fuera de la región."
+        },
+        "deletion": {
+          "title": "Eliminación en 30 días",
+          "desc": "Si pides borrar, lo eliminamos de todo — incluidos los respaldos — en treinta días como máximo."
+        }
+      }
+    }
+  },
+  "contact": {
+    "eyebrow": "Contacto",
+    "title": "Cuéntanos qué necesitas medir",
+    "subtitle": "Respondemos en un día hábil. Si quieres, agendamos una demo con tu propia instrumentación.",
+    "success": "Mensaje enviado. Te respondemos en un día hábil.",
+    "channels": {
+      "email": "Correo",
+      "phone": "Teléfono",
+      "address": "Dirección",
+      "hours": "Horario"
+    },
+    "subjects": {
+      "demo": "Quiero una demostración",
+      "pricing": "Duda sobre precio",
+      "migration": "Migrar de otra herramienta",
+      "support": "Soporte técnico",
+      "other": "Otro asunto"
+    },
+    "form": {
+      "name": "Tu nombre",
+      "email": "Correo de trabajo",
+      "company": "Empresa",
+      "subject": "Asunto",
+      "plan": "Plan de interés",
+      "planPlaceholder": "Aún no lo sé",
+      "volume": "Eventos por mes",
+      "volumeHint": "Una estimación basta; lo ajustamos después.",
+      "message": "Mensaje",
+      "messagePlaceholder": "Cuéntanos qué pregunta no puedes responder hoy.",
+      "accept": "Autorizo al equipo comercial a contactarme sobre este mensaje.",
+      "submit": "Enviar mensaje"
+    },
+    "sla": {
+      "title": "Nuestros plazos",
+      "desc": "Sin robot de por medio: responde el equipo que lleva el producto.",
+      "items": {
+        "first": "Primera respuesta en 1 día hábil",
+        "demo": "Demo agendada en hasta 3 días",
+        "migration": "Migración acompañada por 2 semanas"
+      }
+    }
+  },
+  "overview": {
+    "title": "Visión general",
+    "subtitle": "El estado del producto en la ventana elegida, con la misma base que alimenta el embudo y las cohortes.",
+    "export": "Exportar",
+    "segmentApplied": "Segmento aplicado: {{name}} · {{users}} usuarios",
+    "manageSegments": "Gestionar segmentos",
+    "kpi": {
+      "users": "Usuarios activos",
+      "usersHint": "{{value}} sesiones por usuario",
+      "sessions": "Sesiones",
+      "sessionsHint": "{{value}} en total",
+      "conversion": "Conversión",
+      "conversionHint": "{{upgrades}} de {{signups}} registros",
+      "revenue": "Ingresos nuevos",
+      "revenueHint": "Ticket medio de {{ticket}}"
+    },
+    "charts": {
+      "series": "Serie temporal",
+      "seriesHint": "Últimos {{days}} días, día a día",
+      "dau": "Usuarios activos",
+      "revenue": "Ingresos nuevos",
+      "sources": "Origen del tráfico",
+      "sourcesHint": "Participación en las sesiones del periodo",
+      "topEvents": "Eventos con mayor volumen",
+      "topEventsHint": "Disparos en la ventana, por evento",
+      "volume": "Disparos",
+      "topPages": "Páginas más vistas",
+      "topPagesHint": "Vistas, usuarios únicos y tiempo medio"
+    },
+    "pages": {
+      "path": "Ruta",
+      "views": "Vistas",
+      "uniques": "Únicos",
+      "time": "Tiempo medio"
+    }
+  },
+  "funnel": {
+    "title": "Embudo",
+    "subtitle": "Elige los eventos, ordena las etapas y ve dónde se detienen.",
+    "usersSeries": "Usuarios",
+    "stepAdded": "Etapa añadida al embudo",
+    "reset": "Embudo restaurado al valor por defecto",
+    "resetCta": "Restaurar por defecto",
+    "segmentNote": "Las etapas están limitadas al segmento {{name}}.",
+    "kpi": {
+      "entered": "Entraron al embudo",
+      "enteredHint": "De {{value}} usuarios activos",
+      "finished": "Completaron",
+      "finishedHint": "Después de {{steps}} etapas",
+      "conversion": "Conversión total",
+      "conversionHint": "De la primera a la última etapa",
+      "time": "Tiempo mediano",
+      "timeHint": "Desde la entrada hasta el final"
+    },
+    "builder": {
+      "title": "Constructor",
+      "subtitle": "El orden importa: cada etapa solo cuenta a quien pasó por la anterior.",
+      "add": "Añadir etapa",
+      "placeholder": "Elige un evento…",
+      "noneLeft": "Todos los eventos ya están en el embudo",
+      "moveUp": "Subir etapa",
+      "moveDown": "Bajar etapa"
+    },
+    "chart": {
+      "title": "Conversión por etapa",
+      "subtitle": "Usuarios únicos en la ventana de {{period}}"
+    },
+    "empty": {
+      "title": "Elige al menos dos etapas",
+      "desc": "Un embudo necesita un punto de partida y uno de llegada para decir algo."
+    },
+    "table": {
+      "title": "Detalle por etapa",
+      "bottleneck": "Mayor caída en «{{label}}», con {{dropoff}} de pérdida.",
+      "step": "Etapa",
+      "category": "Categoría",
+      "users": "Usuarios",
+      "stepRate": "Conversión de la etapa",
+      "dropoff": "Caída",
+      "avgTime": "Tiempo medio"
+    }
+  },
+  "cohorts": {
+    "title": "Cohortes",
+    "subtitle": "Cada fila es el grupo que se registró en una semana; cada columna, cuántos volvieron.",
+    "pending": "Semana aún no observada",
+    "cellTitle": "{{users}} usuarios · {{pct}} de la cohorte",
+    "modes": {
+      "percent": "Porcentaje",
+      "users": "Usuarios"
+    },
+    "table": {
+      "cohort": "Cohorte",
+      "size": "Tamaño",
+      "week": "S{{n}}"
+    },
+    "kpi": {
+      "total": "Usuarios en las cohortes",
+      "totalHint": "Sumando las {{value}} semanas",
+      "w1": "Retención en la semana 1",
+      "w1Hint": "Media ponderada por tamaño",
+      "w4": "Retención en la semana 4",
+      "w4Hint": "Donde la curva suele estabilizarse",
+      "active": "Aún activos",
+      "activeHint": "En la última semana observada de cada cohorte"
+    },
+    "matrix": {
+      "title": "Matriz de retención semanal",
+      "subtitle": "Cuanto más oscura la celda, mayor la parte de la cohorte que volvió.",
+      "note": "Las cohortes recientes tienen menos semanas porque aún no hubo tiempo de observar el resto."
+    },
+    "legend": {
+      "low": "Menor",
+      "high": "Mayor"
+    },
+    "curve": {
+      "title": "Curva de retención",
+      "subtitle": "Media de todas las cohortes, ponderada por su tamaño.",
+      "series": "Retención"
+    },
+    "detail": {
+      "title": "Cohorte por cohorte",
+      "subtitle": "Última semana observada de cada grupo",
+      "row": "Semana {{week}}: {{pct}} · {{users}} usuarios",
+      "best": "Mejor semana 1: cohorte de {{date}}, con {{pct}} de retención."
+    }
+  },
+  "events": {
+    "title": "Eventos",
+    "subtitle": "Todo lo que el SDK está enviando, con volumen, alcance y tendencia de los últimos catorce días.",
+    "searchPlaceholder": "Buscar por nombre o etiqueta",
+    "uniqueUsersShort": "{{value}} usuarios únicos",
+    "table": {
+      "event": "Evento",
+      "category": "Categoría",
+      "volume": "Volumen",
+      "users": "Usuarios",
+      "trend": "Tendencia",
+      "sparkline": "14 días"
+    },
+    "kpi": {
+      "tracked": "Eventos instrumentados",
+      "trackedHint": "Todos con propiedades declaradas",
+      "volume": "Volumen ingerido",
+      "volumeHint": "Sumando los últimos {{days}} días",
+      "perUser": "Eventos por usuario",
+      "perUserHint": "Sobre {{users}} usuarios activos",
+      "quota": "Consumo del plan",
+      "quotaHint": "Franquicia de 100 mil eventos por día"
+    },
+    "empty": {
+      "title": "Ningún evento con ese filtro",
+      "desc": "Ajusta la búsqueda o vuelve a todas las categorías.",
+      "cta": "Limpiar filtros"
+    },
+    "detail": {
+      "open": "Abrir detalle",
+      "copy": "Copiar nombre del evento",
+      "copied": "{{name}} copiado",
+      "lastDays": "Últimos 14 días",
+      "properties": "Propiedades enviadas",
+      "note": "Los valores listados son los más frecuentes observados en la ventana de 30 días."
+    }
+  },
+  "segments": {
+    "title": "Segmentos",
+    "subtitle": "Recortes guardados de la base, listos para aplicar al embudo y a la visión general.",
+    "new": "Nuevo segmento",
+    "searchPlaceholder": "Buscar segmento",
+    "applied": "Aplicado",
+    "appliedToast": "Segmento {{name}} aplicado",
+    "apply": "Aplicar segmento",
+    "clear": "Limpiar segmento",
+    "cleared": "Segmento quitado del filtro",
+    "created": "Segmento creado",
+    "createdAt": "Creado el {{date}}",
+    "duplicated": "Segmento duplicado",
+    "estimated": "Audiencia estimada",
+    "removed": "Segmento eliminado",
+    "saved": "Segmento guardado",
+    "shareOfBase": "{{share}} de la base activa",
+    "kpi": {
+      "total": "Segmentos guardados",
+      "totalHint": "Disponibles en todas las pantallas",
+      "biggest": "Segmento más grande",
+      "biggestHint": "{{share}} de la base activa",
+      "base": "Base activa en 30 días",
+      "baseHint": "Techo de cualquier estimación"
+    },
+    "builder": {
+      "where": "Donde",
+      "and": "Y",
+      "property": "Propiedad",
+      "operator": "Operador",
+      "value": "Valor",
+      "valuePlaceholder": "Valor a comparar",
+      "add": "Añadir condición",
+      "empty": "Sin condición: el segmento toma toda la base."
+    },
+    "form": {
+      "newTitle": "Nuevo segmento",
+      "editTitle": "Editar segmento",
+      "subtitle": "La estimación se recalcula con cada condición que cambias.",
+      "name": "Nombre",
+      "namePlaceholder": "Ej.: Cuentas en riesgo de churn",
+      "nameRequired": "Ponle un nombre al segmento",
+      "description": "Descripción",
+      "descriptionPlaceholder": "Para qué sirve este recorte",
+      "conditions": "Condiciones",
+      "preview": "Audiencia estimada"
+    },
+    "empty": {
+      "title": "Ningún segmento por aquí",
+      "desc": "Crea el primer recorte para comparar comportamientos lado a lado."
+    },
+    "remove": {
+      "title": "Eliminar segmento",
+      "desc": "El segmento «{{name}}» sale de todas las pantallas donde esté aplicado. No se puede deshacer."
+    }
+  },
+  "reports": {
+    "title": "Informes",
+    "subtitle": "Vistas guardadas, programación por correo y exportación en tres formatos.",
+    "new": "Nuevo informe",
+    "saved": "Informe guardado",
+    "created": "Informe creado",
+    "removed": "Informe eliminado",
+    "ran": "{{name}} generado ahora",
+    "run": "Generar ahora",
+    "lastRun": "Generado el {{date}}",
+    "noRecipients": "Sin destinatarios",
+    "kpi": {
+      "saved": "Informes guardados",
+      "savedHint": "Listos para generar en cualquier momento",
+      "scheduled": "Con programación",
+      "scheduledHint": "Enviados automáticamente por correo",
+      "recipients": "Destinatarios distintos",
+      "recipientsHint": "Sumando todas las listas"
+    },
+    "tabs": {
+      "saved": "Guardados",
+      "schedule": "Programación",
+      "export": "Exportación"
+    },
+    "table": {
+      "report": "Informe",
+      "frequency": "Frecuencia",
+      "recipients": "Destinatarios",
+      "lastRun": "Última generación"
+    },
+    "schedule": {
+      "desc": "Los informes programados salen de madrugada, en la zona horaria del proyecto, y llegan listos a la bandeja.",
+      "empty": "Aún no hay informes programados."
+    },
+    "export": {
+      "desc": "Exporta la vista actual para trabajar fuera de la herramienta.",
+      "note": "La exportación es ficticia en esta plantilla: no se genera ningún archivo.",
+      "started": "Exportación en {{format}} iniciada",
+      "csv": "Fila por fila, listo para hoja de cálculo",
+      "xlsx": "Con pestañas separadas por métrica",
+      "pdf": "Con los gráficos renderizados"
+    },
+    "form": {
+      "newTitle": "Nuevo informe",
+      "editTitle": "Editar informe",
+      "subtitle": "Elige la métrica, la ventana y a quién debe llegar.",
+      "name": "Nombre",
+      "namePlaceholder": "Ej.: Resumen semanal del producto",
+      "nameRequired": "Ponle un nombre al informe",
+      "description": "Descripción",
+      "metric": "Métrica",
+      "period": "Ventana",
+      "schedule": "Frecuencia",
+      "recipients": "Destinatarios",
+      "recipientsHint": "Separa los correos con comas."
+    },
+    "empty": {
+      "title": "Ningún informe guardado",
+      "desc": "Guarda una vista para no rehacer el mismo análisis cada semana."
+    }
+  },
+  "alerts": {
+    "title": "Alertas",
+    "subtitle": "Reglas que vigilan las métricas y avisan al equipo cuando el número sale del rango.",
+    "new": "Nueva regla",
+    "active": "Activa",
+    "paused": "Pausada",
+    "saved": "Regla guardada",
+    "created": "Regla creada",
+    "removed": "Regla eliminada",
+    "ruleSummary": "Avisar cuando {{metric}} quede {{operator}} {{value}}",
+    "triggerCount": "{{value}} disparos",
+    "lastTrigger": "Último disparo el {{date}}, con {{value}}",
+    "neverTriggered": "Aún no se ha disparado desde su creación.",
+    "kpi": {
+      "rules": "Reglas configuradas",
+      "rulesHint": "{{value}} vigilando ahora",
+      "triggers": "Disparos en el periodo",
+      "triggersHint": "Sumando todas las reglas",
+      "channels": "Canales en uso",
+      "channelsHint": "Correo, Slack y webhook"
+    },
+    "history": {
+      "title": "Historial de disparos",
+      "subtitle": "Del más reciente al más antiguo",
+      "empty": "Ningún disparo registrado.",
+      "entry": "{{metric}} marcó {{value}} frente al umbral de {{threshold}}"
+    },
+    "form": {
+      "newTitle": "Nueva regla de alerta",
+      "editTitle": "Editar regla",
+      "subtitle": "Métrica, condición, umbral y adónde va el aviso.",
+      "name": "Nombre de la regla",
+      "namePlaceholder": "Ej.: Caída de usuarios activos",
+      "nameRequired": "Ponle un nombre a la regla",
+      "metric": "Métrica",
+      "condition": "Condición",
+      "threshold": "Umbral",
+      "thresholdRequired": "Ingresa un umbral numérico",
+      "channel": "Canal del aviso",
+      "note": "La verificación corre cada hora y cada regla avisa como máximo una vez al día."
+    },
+    "empty": {
+      "title": "Ninguna regla configurada",
+      "desc": "Crea la primera regla para detectar el problema antes que el cliente."
+    }
+  },
+  "settings": {
+    "title": "Configuración",
+    "subtitle": "Perfil, proyecto, claves de API, notificaciones y apariencia.",
+    "saved": "Preferencia guardada",
+    "tabs": {
+      "profile": "Perfil",
+      "project": "Proyecto",
+      "apiKeys": "Claves de API",
+      "notifications": "Notificaciones",
+      "appearance": "Apariencia"
+    },
+    "profile": {
+      "title": "Tus datos",
+      "name": "Nombre",
+      "email": "Correo",
+      "role": "Rol en el proyecto",
+      "saved": "Perfil actualizado"
+    },
+    "project": {
+      "title": "Proyecto activo",
+      "name": "Nombre del proyecto",
+      "timezone": "Zona horaria",
+      "sampling": "Muestreo",
+      "samplingHint": "Mantenlo en 100% para no perder ningún evento.",
+      "saved": "Proyecto actualizado"
+    },
+    "apiKeys": {
+      "title": "Claves de API",
+      "desc": "La clave pública va en el navegador; la secreta, solo en servidor.",
+      "reveal": "Mostrar",
+      "hide": "Ocultar",
+      "copied": "Clave copiada",
+      "public": "Pública",
+      "secret": "Secreta",
+      "meta": "Creada el {{created}} · usada el {{used}}",
+      "warning": "Nunca pongas la clave secreta en el código del navegador — da acceso de escritura al proyecto."
+    },
+    "notifications": {
+      "title": "Cuándo Prisma debe buscarte",
+      "alertFired": "Alerta disparada",
+      "alertFiredDesc": "Aviso inmediato cuando una regla sale del rango.",
+      "weeklyDigest": "Resumen semanal",
+      "weeklyDigestDesc": "Lunes por la mañana, con los números de la semana anterior.",
+      "quotaWarning": "Aviso de franquicia",
+      "quotaWarningDesc": "Cuando el consumo supera el 80% del plan.",
+      "newMember": "Nueva persona en el proyecto",
+      "newMemberDesc": "Cuando alguien acepta la invitación al proyecto."
+    },
+    "appearance": {
+      "title": "Apariencia e idioma",
+      "desc": "Las preferencias se guardan en este navegador.",
+      "darkMode": "Modo oscuro",
+      "darkModeHint": "Vale para el sitio público y el producto.",
+      "language": "Idioma",
+      "resetTitle": "Restaurar datos de demostración",
+      "resetDesc": "Devuelve segmentos, informes y alertas al estado original de la plantilla.",
+      "resetCta": "Restaurar",
+      "resetDone": "Datos de demostración restaurados"
+    }
+  },
+  "cookie": {
+    "title": "Usamos cookies",
+    "desc": "Solo lo necesario para recordar tu sesión y el idioma elegido.",
+    "policy": "Política de privacidad",
+    "accept": "Aceptar",
+    "decline": "Rechazar"
+  },
+  "notFound": {
+    "title": "Esta ruta no existe",
+    "desc": "La dirección cambió o nunca existió. Vuelve a la visión general y sigue desde ahí.",
+    "back": "Volver al panel",
+    "home": "Ir al inicio"
+  }
+}

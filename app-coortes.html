@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Coortes — Prisma Analytics</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let mode = 'percent';
+    let curve = [];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const rows = Data.COHORTS;
+
+      curve = Query.retentionCurve(rows);
+      const total = Query.cohortTotalUsers(rows);
+      const best = rows.slice().filter((c) => c.retention.length > 1).sort((a, b) => b.retention[1] - a.retention[1])[0];
+      const stillActive = rows.reduce((acc, row) => acc + Query.cohortUsers(row, row.retention.length - 1), 0);
+
+      const header = UI.pageHeader({
+        title: t('cohorts.title'),
+        subtitle: t('cohorts.subtitle'),
+        crumbs: [{ label: t('appNav.overview'), href: 'app.html', icon: 'dashboard' }, { label: t('appNav.cohorts') }],
+        action:
+          '<div class="inline-flex rounded-lg border border-themed p-0.5">' +
+          ['percent', 'users'].map((option) =>
+            '<button type="button" data-mode="' + option + '" aria-pressed="' + (mode === option) + '" class="h-9 rounded-md px-3 text-sm font-medium transition ' +
+            (mode === option ? 'bg-brand-500 text-white' : 'text-muted hover:text-heading') + '">' + t('cohorts.modes.' + option) + '</button>'
+          ).join('') + '</div>',
+      });
+
+      const kpis =
+        '<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">' +
+        UI.kpiCard({
+          title: t('cohorts.kpi.total'),
+          value: UI.fmtNumber(total),
+          icon: 'users',
+          accent: 'brand',
+          hint: t('cohorts.kpi.totalHint', { value: rows.length }),
+        }) +
+        UI.kpiCard({
+          title: t('cohorts.kpi.w1'),
+          value: UI.fmtPercent(curve[1] || 0),
+          icon: 'activity',
+          accent: 'success',
+          hint: t('cohorts.kpi.w1Hint'),
+        }) +
+        UI.kpiCard({
+          title: t('cohorts.kpi.w4'),
+          value: UI.fmtPercent(curve[4] || 0),
+          icon: 'trending-up',
+          accent: 'info',
+          hint: t('cohorts.kpi.w4Hint'),
+        }) +
+        UI.kpiCard({
+          title: t('cohorts.kpi.active'),
+          value: UI.fmtNumber(stillActive),
+          icon: 'check-circle',
+          accent: 'warning',
+          hint: t('cohorts.kpi.activeHint'),
+        }) +
+        '</div>';
+
+      const legend =
+        '<div class="flex items-center gap-2 text-xs text-muted"><span>' + t('cohorts.legend.low') + '</span><span class="flex gap-0.5">' +
+        [0.1, 0.28, 0.46, 0.64, 0.82, 0.95].map((alpha) => '<span class="h-4 w-5 rounded-sm" style="background-color:rgba(70, 95, 255, ' + alpha + ')"></span>').join('') +
+        '</span><span>' + t('cohorts.legend.high') + '</span></div>';
+
+      const matrix =
+        '<div class="mt-6">' + UI.chartCard({
+          title: t('cohorts.matrix.title'),
+          subtitle: t('cohorts.matrix.subtitle'),
+          action: legend,
+          body:
+            UI.cohortMatrix(rows, mode) +
+            '<p class="mt-4 inline-flex items-center gap-2 text-xs text-muted">' + icon('info', { size: 14 }) + t('cohorts.matrix.note') + '</p>',
+        }) + '</div>';
+
+      const detailList =
+        '<ul class="space-y-4">' +
+        rows.slice().reverse().map((row) => {
+          const lastWeek = row.retention.length - 1;
+          const value = row.retention[lastWeek];
+          return (
+            '<li><div class="flex items-baseline justify-between gap-2 text-sm">' +
+            '<span class="text-body">' + UI.fmtDate(row.cohort) + '</span>' +
+            '<span class="font-medium text-heading">' + UI.fmtNumber(row.size) + '</span></div>' +
+            '<div class="mt-2 h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">' +
+            '<div class="h-full rounded-full bg-brand-500" style="width:' + value + '%"></div></div>' +
+            '<p class="mt-1 text-xs text-muted">' + t('cohorts.detail.row', {
+              week: lastWeek,
+              pct: UI.fmtPercent(value, 0),
+              users: UI.fmtNumber(Query.cohortUsers(row, lastWeek)),
+            }) + '</p></li>'
+          );
+        }).join('') + '</ul>' +
+        (best
+          ? '<p class="mt-5 rounded-xl bg-success-50 px-4 py-3 text-xs text-success-700 dark:bg-success-500/10 dark:text-success-500">' +
+            t('cohorts.detail.best', { date: UI.fmtDate(best.cohort), pct: UI.fmtPercent(best.retention[1], 0) }) + '</p>'
+          : '');
+
+      const row2 =
+        '<div class="mt-6 grid gap-6 xl:grid-cols-3">' +
+        UI.chartCard({
+          className: 'xl:col-span-2',
+          title: t('cohorts.curve.title'),
+          subtitle: t('cohorts.curve.subtitle'),
+          body: '<div id="chart-curve"></div>',
+        }) +
+        UI.chartCard({ title: t('cohorts.detail.title'), subtitle: t('cohorts.detail.subtitle'), body: detailList }) +
+        '</div>';
+
+      document.getElementById('page').innerHTML = header + kpis + matrix + row2;
+      renderCharts();
+
+      document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.getAttribute('data-mode');
+          window.renderPage();
+        });
+      });
+    };
+
+    function renderCharts() {
+      const t = UI.t;
+      UI.chart('chart-curve', {
+        chart: { type: 'line', height: 300 },
+        series: [{ name: t('cohorts.curve.series'), data: curve }],
+        colors: ['#465fff'],
+        stroke: { curve: 'smooth', width: 3 },
+        markers: { size: 5 },
+        xaxis: { categories: curve.map((_, w) => t('cohorts.table.week', { n: w })) },
+        yaxis: { min: 0, max: 100, labels: { formatter: (v) => Math.round(v) + '%' } },
+        tooltip: { y: { formatter: (v) => UI.fmtPercent(v) } },
+      });
+    }
+
+    window.onThemeChange = renderCharts;
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

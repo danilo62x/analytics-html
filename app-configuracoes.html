@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Configurações — Prisma Analytics</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const NOTIFICATION_KEYS = ['alertFired', 'weeklyDigest', 'quotaWarning', 'newMember'];
+    const INPUT = 'focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body';
+
+    let tab = 0;
+    let revealed = null;
+    let notifications = { alertFired: true, weeklyDigest: true, quotaWarning: true, newMember: false };
+    let form = null;
+
+    function ensureForm() {
+      const user = Auth.getUser() || {};
+      if (!form) {
+        form = {
+          name: user.name || '',
+          email: user.email || '',
+          project: user.project || 'Prisma — Produção',
+          timezone: 'America/Sao_Paulo',
+          sampling: '100',
+        };
+      }
+    }
+
+    function profileTab() {
+      const t = UI.t, esc = UI.esc;
+      const user = Auth.getUser() || {};
+      return (
+        '<form data-profile class="max-w-lg space-y-4">' +
+        '<h3 class="font-semibold text-heading">' + t('settings.profile.title') + '</h3>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.profile.name') + '</label>' +
+        '<input name="name" value="' + esc(form.name) + '" class="' + INPUT + '"/></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.profile.email') + '</label>' +
+        '<input name="email" type="email" value="' + esc(form.email) + '" class="' + INPUT + '"/></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.profile.role') + '</label>' +
+        '<input value="' + esc(user.role || '') + '" disabled class="' + INPUT + ' opacity-60"/></div>' +
+        '<button type="submit" class="h-11 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' + t('common.save') + '</button>' +
+        '</form>'
+      );
+    }
+
+    function projectTab() {
+      const t = UI.t, esc = UI.esc;
+      const tz = ['America/Sao_Paulo (UTC-3)', 'Europe/Lisbon (UTC+0)', 'America/Mexico_City (UTC-6)'];
+      const tzValues = ['America/Sao_Paulo', 'Europe/Lisbon', 'America/Mexico_City'];
+      return (
+        '<form data-project class="max-w-lg space-y-4">' +
+        '<h3 class="font-semibold text-heading">' + t('settings.project.title') + '</h3>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.project.name') + '</label>' +
+        '<input name="project" value="' + esc(form.project) + '" class="' + INPUT + '"/></div>' +
+        '<div class="grid gap-4 sm:grid-cols-2">' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.project.timezone') + '</label>' +
+        '<select name="timezone" class="' + INPUT + '">' +
+        tzValues.map((v, i) => '<option value="' + v + '" ' + (form.timezone === v ? 'selected' : '') + '>' + tz[i] + '</option>').join('') +
+        '</select></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.project.sampling') + '</label>' +
+        '<select name="sampling" class="' + INPUT + '">' +
+        ['100', '50', '10'].map((v) => '<option value="' + v + '" ' + (form.sampling === v ? 'selected' : '') + '>' + v + '%</option>').join('') +
+        '</select>' +
+        '<p class="mt-1 text-xs text-muted">' + t('settings.project.samplingHint') + '</p></div></div>' +
+        '<button type="submit" class="h-11 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' + t('common.save') + '</button>' +
+        '</form>'
+      );
+    }
+
+    function apiKeysTab() {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      return (
+        '<div class="space-y-4"><div>' +
+        '<h3 class="font-semibold text-heading">' + t('settings.apiKeys.title') + '</h3>' +
+        '<p class="mt-1 text-sm text-muted">' + t('settings.apiKeys.desc') + '</p></div>' +
+        '<ul class="space-y-3">' +
+        Data.API_KEYS.map((key) => {
+          const secret = key.token.indexOf('sk_') === 0;
+          const shown = revealed === key.id ? key.token : key.token.slice(0, 8) + '••••••••••••';
+          return (
+            '<li class="flex flex-col gap-3 rounded-xl border border-themed p-4 sm:flex-row sm:items-center">' +
+            '<div class="min-w-0 flex-1"><div class="flex items-center gap-2">' +
+            '<p class="text-sm font-medium text-heading">' + esc(key.label) + '</p>' +
+            UI.badge(secret ? t('settings.apiKeys.secret') : t('settings.apiKeys.public'), secret ? 'warning' : 'gray') + '</div>' +
+            '<code class="mt-1 block text-xs text-muted">' + esc(shown) + '</code>' +
+            '<p class="mt-1 text-xs text-muted">' + t('settings.apiKeys.meta', {
+              created: UI.fmtDate(key.createdAt),
+              used: UI.fmtDate(key.lastUsedAt),
+            }) + '</p></div>' +
+            '<div class="flex shrink-0 items-center gap-2">' +
+            '<button type="button" data-reveal="' + key.id + '" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-themed px-3 text-xs font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+            icon(revealed === key.id ? 'eye-off' : 'eye', { size: 14 }) + (revealed === key.id ? t('settings.apiKeys.hide') : t('settings.apiKeys.reveal')) + '</button>' +
+            '<button type="button" data-copy-key class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-themed px-3 text-xs font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+            icon('copy', { size: 14 }) + t('common.copy') + '</button></div></li>'
+          );
+        }).join('') + '</ul>' +
+        '<p class="rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700 dark:bg-warning-500/10 dark:text-warning-500">' + t('settings.apiKeys.warning') + '</p></div>'
+      );
+    }
+
+    function notificationsTab() {
+      const t = UI.t;
+      return (
+        '<div class="max-w-lg space-y-1"><h3 class="mb-4 font-semibold text-heading">' + t('settings.notifications.title') + '</h3>' +
+        NOTIFICATION_KEYS.map((key) =>
+          '<div class="flex items-center justify-between border-b border-themed py-4 last:border-0"><div class="pr-4">' +
+          '<p class="text-sm font-medium text-heading">' + t('settings.notifications.' + key) + '</p>' +
+          '<p class="text-xs text-muted">' + t('settings.notifications.' + key + 'Desc') + '</p></div>' +
+          UI.switchToggle(notifications[key], 'data-notif="' + key + '"') + '</div>'
+        ).join('') + '</div>'
+      );
+    }
+
+    function appearanceTab() {
+      const t = UI.t, icon = UI.icon;
+      const dark = UIState.get().darkMode;
+      const current = UI.lang();
+      return (
+        '<div class="max-w-lg space-y-6"><div>' +
+        '<h3 class="font-semibold text-heading">' + t('settings.appearance.title') + '</h3>' +
+        '<p class="mt-1 text-sm text-muted">' + t('settings.appearance.desc') + '</p></div>' +
+        '<div class="flex items-center justify-between border-b border-themed pb-4"><div>' +
+        '<p class="text-sm font-medium text-heading">' + t('settings.appearance.darkMode') + '</p>' +
+        '<p class="text-xs text-muted">' + t('settings.appearance.darkModeHint') + '</p></div>' +
+        UI.switchToggle(dark, 'data-toggle-theme') + '</div>' +
+        '<div><p class="mb-2 text-sm font-medium text-heading">' + t('settings.appearance.language') + '</p>' +
+        '<div class="flex flex-wrap gap-2">' +
+        I18n.LANGUAGES.map((l) =>
+          '<button type="button" data-set-lang="' + l.code + '" class="inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition ' +
+          (current === l.code
+            ? 'border-brand-500 bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400'
+            : 'border-themed text-body hover:bg-gray-50 dark:hover:bg-gray-800') + '">' +
+          '<span aria-hidden="true">' + l.flag + '</span>' + l.label + '</button>'
+        ).join('') + '</div></div>' +
+        '<div class="rounded-xl border border-themed p-4">' +
+        '<p class="text-sm font-medium text-heading">' + t('settings.appearance.resetTitle') + '</p>' +
+        '<p class="mt-1 text-xs text-muted">' + t('settings.appearance.resetDesc') + '</p>' +
+        '<button type="button" data-reset-data class="mt-3 inline-flex h-10 items-center gap-2 rounded-lg border border-themed px-4 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+        icon('refresh-cw', { size: 16 }) + t('settings.appearance.resetCta') + '</button></div></div>'
+      );
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      ensureForm();
+
+      const items = [
+        { label: t('settings.tabs.profile'), icon: 'user', content: profileTab() },
+        { label: t('settings.tabs.project'), icon: 'folder', content: projectTab() },
+        { label: t('settings.tabs.apiKeys'), icon: 'key', content: apiKeysTab() },
+        { label: t('settings.tabs.notifications'), icon: 'bell', content: notificationsTab() },
+        { label: t('settings.tabs.appearance'), icon: 'sun', content: appearanceTab() },
+      ];
+
+      const header = UI.pageHeader({
+        title: t('settings.title'),
+        subtitle: t('settings.subtitle'),
+        crumbs: [{ label: t('appNav.overview'), href: 'app.html', icon: 'dashboard' }, { label: t('settings.title') }],
+      });
+
+      document.getElementById('page').innerHTML =
+        header +
+        '<div class="surface-card rounded-2xl border p-5 md:p-6">' + UI.tabs(items, tab) + '</div>' +
+        '<p class="mt-4 inline-flex items-center gap-2 text-xs text-muted">' + icon('info', { size: 14 }) + ' ' + t('auth.demoHint') + '</p>';
+
+      wire();
+    };
+
+    function wire() {
+      const profile = document.querySelector('[data-profile]');
+      if (profile) {
+        profile.addEventListener('submit', (e) => {
+          e.preventDefault();
+          form.name = profile.name.value;
+          form.email = profile.email.value;
+          Auth.updateProfile({ name: form.name, email: form.email });
+          UI.notify(UI.t('settings.profile.saved'), 'success');
+          Layout.updateTopbar();
+        });
+      }
+
+      const project = document.querySelector('[data-project]');
+      if (project) {
+        project.addEventListener('submit', (e) => {
+          e.preventDefault();
+          form.project = project.project.value;
+          form.timezone = project.timezone.value;
+          form.sampling = project.sampling.value;
+          Auth.updateProfile({ project: form.project });
+          UI.notify(UI.t('settings.project.saved'), 'success');
+        });
+      }
+
+      document.querySelectorAll('[data-reveal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-reveal');
+          revealed = revealed === id ? null : id;
+          window.renderPage();
+        });
+      });
+
+      document.querySelectorAll('[data-copy-key]').forEach((btn) => {
+        btn.addEventListener('click', () => UI.notify(UI.t('settings.apiKeys.copied'), 'success'));
+      });
+
+      document.querySelectorAll('[data-notif]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-notif');
+          notifications[key] = !notifications[key];
+          UI.notify(UI.t('settings.saved'), 'success');
+          window.renderPage();
+        });
+      });
+
+      const theme = document.querySelector('[data-toggle-theme]');
+      if (theme) {
+        theme.addEventListener('click', () => {
+          UIState.toggleDarkMode();
+          Layout.updateTopbar();
+          window.renderPage();
+        });
+      }
+
+      document.querySelectorAll('[data-set-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          I18n.setLang(btn.getAttribute('data-set-lang'));
+          UI.notify(UI.t('settings.saved'), 'success');
+        });
+      });
+
+      const reset = document.querySelector('[data-reset-data]');
+      if (reset) {
+        reset.addEventListener('click', () => {
+          AN.reset();
+          AN.Explore.reset();
+          UI.notify(UI.t('settings.appearance.resetDone'), 'success');
+        });
+      }
+    }
+
+    window.onTabChange = function (index) {
+      tab = index;
+      window.renderPage();
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Preços — Prisma Analytics</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let annual = false;
+    let openFaq = 1;
+
+    /** Linhas do comparativo — cada uma sabe extrair seu valor do plano. */
+    const ROWS = [
+      { key: 'events', value: (p) => String(p.events) },
+      { key: 'seats', value: (p) => String(p.seats) },
+      { key: 'retention', value: (p) => String(p.retentionMonths) },
+      { key: 'funnels', value: () => true },
+      { key: 'cohorts', value: () => true },
+      { key: 'export', value: () => true },
+      { key: 'segments', value: (p) => p.featureKeys.includes('segments') },
+      { key: 'alerts', value: (p) => p.featureKeys.includes('alerts') },
+      { key: 'schedule', value: (p) => p.featureKeys.includes('schedule') },
+      { key: 'sso', value: (p) => p.featureKeys.includes('sso') },
+      { key: 'warehouse', value: (p) => p.featureKeys.includes('warehouse') },
+      { key: 'sla', value: (p) => p.featureKeys.includes('sla') },
+    ];
+
+    function renderValue(key, raw, plan) {
+      const t = UI.t;
+      if (raw === true) return UI.icon('check', { size: 18, className: 'mx-auto text-success-500' });
+      if (raw === false) return '<span class="text-gray-300 dark:text-gray-700">—</span>';
+      if (key === 'events') return UI.fmtCompact(plan.events);
+      if (key === 'seats') return plan.seats === -1 ? t('pricing.unlimited') : UI.fmtNumber(plan.seats);
+      if (key === 'retention') return t('pricing.monthsValue', { months: plan.retentionMonths });
+      return String(raw);
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+
+      const header =
+        '<header class="mx-auto max-w-2xl text-center">' +
+        '<p class="text-sm font-semibold uppercase tracking-wider text-brand-500">' + t('pricing.eyebrow') + '</p>' +
+        '<h1 class="mt-2 font-bold text-heading text-title-sm sm:text-title-md">' + t('pricing.title') + '</h1>' +
+        '<p class="mt-4 text-muted">' + t('pricing.subtitle') + '</p></header>';
+
+      const toggle =
+        '<div class="mt-8 flex items-center justify-center gap-3">' +
+        '<span class="text-sm ' + (annual ? 'text-muted' : 'font-medium text-heading') + '">' + t('pricing.monthly') + '</span>' +
+        UI.switchToggle(annual, 'data-toggle-annual') +
+        '<span class="text-sm ' + (annual ? 'font-medium text-heading' : 'text-muted') + '">' + t('pricing.annual') + '</span>' +
+        '<span class="rounded-full bg-success-50 px-2.5 py-1 text-xs font-medium text-success-600 dark:bg-success-500/15 dark:text-success-500">' + t('pricing.annualDiscount') + '</span></div>';
+
+      const cards = '<div class="mt-10 grid gap-6 lg:grid-cols-3">' + Data.PLANS.map((p) => UI.pricingCard(p, annual)).join('') + '</div>';
+
+      const head =
+        '<tr class="border-b border-themed text-left"><th class="py-3 pr-4 font-medium text-muted">' + t('pricing.compare.feature') + '</th>' +
+        Data.PLANS.map((plan) =>
+          '<th class="px-4 py-3 text-center font-semibold text-heading">' + t('plans.' + plan.key + '.name') +
+          '<span class="mt-0.5 block text-xs font-normal text-muted">' + UI.fmt(annual ? Math.round(plan.monthly * 0.8) : plan.monthly) + t('pricing.perMonth') + '</span></th>'
+        ).join('') + '</tr>';
+
+      const rows = ROWS.map((row) =>
+        '<tr><td class="py-3 pr-4 text-body">' + t('pricing.rows.' + row.key) + '</td>' +
+        Data.PLANS.map((plan) => '<td class="px-4 py-3 text-center text-body">' + renderValue(row.key, row.value(plan), plan) + '</td>').join('') +
+        '</tr>'
+      ).join('') +
+      '<tr><td class="py-3 pr-4 text-body">' + t('pricing.rows.overage') + '</td>' +
+      Data.PLANS.map((plan) =>
+        '<td class="px-4 py-3 text-center text-body">' + t('pricing.overageValue', {
+          price: UI.fmt(plan.key === 'escala' ? 0.9 : plan.key === 'crescimento' ? 1.4 : 2.2),
+        }) + '</td>'
+      ).join('') + '</tr>';
+
+      const compare =
+        '<section class="mt-16"><h2 class="text-xl font-bold text-heading">' + t('pricing.compare.title') + '</h2>' +
+        '<p class="mt-2 text-sm text-muted">' + t('pricing.compare.subtitle') + '</p>' +
+        '<div class="mt-6 overflow-x-auto"><table class="w-full min-w-[640px] text-sm"><thead>' + head + '</thead>' +
+        '<tbody class="divide-y divide-[color:var(--tx-border)]">' + rows + '</tbody></table></div></section>';
+
+      const faq =
+        '<section class="mt-16 grid gap-8 lg:grid-cols-3">' +
+        '<div><h2 class="text-xl font-bold text-heading">' + t('pricing.faq.title') + '</h2>' +
+        '<p class="mt-2 text-sm text-muted">' + t('pricing.faq.subtitle') + '</p></div>' +
+        '<div class="lg:col-span-2">' + UI.faqAccordion(Data.FAQS, openFaq) + '</div></section>';
+
+      document.getElementById('page').innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">' + header + toggle + cards + compare + faq + '</div>';
+
+      const sw = document.querySelector('[data-toggle-annual]');
+      if (sw) sw.addEventListener('click', () => { annual = !annual; window.renderPage(); });
+
+      document.querySelectorAll('[data-faq]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-faq'));
+          openFaq = openFaq === id ? null : id;
+          window.renderPage();
+        });
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

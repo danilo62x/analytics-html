@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Relatórios — Prisma Analytics</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/an.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const SCHEDULES = ['nenhum', 'diario', 'semanal', 'mensal'];
+    const FORMATS = ['csv', 'xlsx', 'pdf'];
+    const SCHEDULE_COLOR = { nenhum: 'gray', diario: 'warning', semanal: 'brand', mensal: 'success' };
+
+    let tab = 0;
+    let draft = null;
+
+    const emptyDraft = () => ({
+      id: null,
+      name: '',
+      description: '',
+      metric: Data.METRICS[0].key,
+      period: '30d',
+      schedule: 'semanal',
+      recipients: '',
+    });
+
+    function listTab() {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const reports = AN.get().reports;
+      if (reports.length === 0) {
+        return UI.emptyState({
+          icon: 'file-text',
+          title: t('reports.empty.title'),
+          description: t('reports.empty.desc'),
+          action: '<button type="button" data-new-report class="h-10 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + t('reports.new') + '</button>',
+        });
+      }
+      return (
+        '<ul class="space-y-4">' +
+        reports.map((report) =>
+          '<li class="flex flex-col gap-4 rounded-xl border border-themed p-4 lg:flex-row lg:items-center">' +
+          '<div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2">' +
+          '<h3 class="text-sm font-semibold text-heading">' + esc(report.name) + '</h3>' +
+          UI.badge(t('schedules.' + report.schedule), SCHEDULE_COLOR[report.schedule]) +
+          UI.badge(t('explore.periods.' + report.period), 'gray') + '</div>' +
+          '<p class="mt-1.5 text-sm text-muted">' + esc(report.description) + '</p>' +
+          '<p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">' +
+          '<span class="inline-flex items-center gap-1.5">' + icon('chart', { size: 13 }) + t('metrics.' + report.metric) + '</span>' +
+          '<span class="inline-flex items-center gap-1.5">' + icon('clock', { size: 13 }) + t('reports.lastRun', { date: UI.fmtDate(report.lastRunAt) }) + '</span>' +
+          '<span class="inline-flex items-center gap-1.5">' + icon('mail', { size: 13 }) +
+          (report.recipients.length > 0 ? esc(report.recipients.join(', ')) : t('reports.noRecipients')) + '</span></p></div>' +
+          '<div class="flex shrink-0 flex-wrap items-center gap-2">' +
+          '<button type="button" data-report-action="run" data-report="' + report.id + '" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-themed px-3 text-xs font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('refresh-cw', { size: 14 }) + t('reports.run') + '</button>' +
+          '<button type="button" data-report-action="edit" data-report="' + report.id + '" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-themed px-3 text-xs font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('edit', { size: 14 }) + t('common.edit') + '</button>' +
+          '<button type="button" data-report-action="remove" data-report="' + report.id + '" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-themed px-3 text-xs font-medium text-error-600 transition hover:bg-error-50 dark:hover:bg-error-500/10">' + icon('trash', { size: 14 }) + t('common.remove') + '</button>' +
+          '</div></li>'
+        ).join('') + '</ul>'
+      );
+    }
+
+    function scheduleTab() {
+      const t = UI.t, esc = UI.esc;
+      const scheduled = Query.scheduledReports(AN.get().reports);
+      const body = scheduled.length === 0
+        ? '<p class="rounded-xl border border-dashed border-themed px-4 py-8 text-center text-sm text-muted">' + t('reports.schedule.empty') + '</p>'
+        : '<div class="overflow-x-auto"><table class="w-full min-w-[560px] text-sm">' +
+          '<thead><tr class="border-b border-themed text-left text-xs uppercase tracking-wider text-muted">' +
+          '<th class="py-2 pr-4 font-medium">' + t('reports.table.report') + '</th>' +
+          '<th class="py-2 pr-4 font-medium">' + t('reports.table.frequency') + '</th>' +
+          '<th class="py-2 pr-4 font-medium">' + t('reports.table.recipients') + '</th>' +
+          '<th class="py-2 text-right font-medium">' + t('reports.table.lastRun') + '</th></tr></thead>' +
+          '<tbody class="divide-y divide-[color:var(--tx-border)]">' +
+          scheduled.map((report) =>
+            '<tr><td class="py-3 pr-4 font-medium text-heading">' + esc(report.name) + '</td>' +
+            '<td class="py-3 pr-4">' + UI.badge(t('schedules.' + report.schedule), SCHEDULE_COLOR[report.schedule]) + '</td>' +
+            '<td class="py-3 pr-4 text-muted">' + (report.recipients.length > 0 ? esc(report.recipients.join(', ')) : t('reports.noRecipients')) + '</td>' +
+            '<td class="py-3 text-right text-muted">' + UI.fmtDate(report.lastRunAt) + '</td></tr>'
+          ).join('') + '</tbody></table></div>';
+      return '<div class="space-y-4"><p class="text-sm text-muted">' + t('reports.schedule.desc') + '</p>' + body + '</div>';
+    }
+
+    function exportTab() {
+      const t = UI.t, icon = UI.icon;
+      return (
+        '<div class="space-y-5"><p class="text-sm text-muted">' + t('reports.export.desc') + '</p>' +
+        '<div class="grid gap-4 sm:grid-cols-3">' +
+        FORMATS.map((format) =>
+          '<button type="button" data-export="' + format + '" class="flex flex-col items-start gap-2 rounded-xl border border-themed p-5 text-left transition hover:border-brand-300 hover:bg-gray-50 dark:hover:bg-gray-800">' +
+          '<span class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon('download', { size: 18 }) + '</span>' +
+          '<span class="text-sm font-semibold text-heading">' + format.toUpperCase() + '</span>' +
+          '<span class="text-xs text-muted">' + t('reports.export.' + format) + '</span></button>'
+        ).join('') + '</div>' +
+        '<p class="rounded-lg bg-gray-50 px-3 py-2 text-xs text-muted dark:bg-gray-800/60">' + t('reports.export.note') + '</p></div>'
+      );
+    }
+
+    function tabItems() {
+      const t = UI.t;
+      return [
+        { label: t('reports.tabs.saved'), icon: 'file-text', content: listTab() },
+        { label: t('reports.tabs.schedule'), icon: 'clock', content: scheduleTab() },
+        { label: t('reports.tabs.export'), icon: 'download', content: exportTab() },
+      ];
+    }
+
+    function editorBody() {
+      const t = UI.t, esc = UI.esc;
+      const input = 'focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body';
+      return (
+        '<div class="space-y-5">' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('reports.form.name') + '</label>' +
+        '<input data-draft-field="name" value="' + esc(draft.name) + '" placeholder="' + esc(t('reports.form.namePlaceholder')) + '" class="' + input + '"/></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('reports.form.description') + '</label>' +
+        '<input data-draft-field="description" value="' + esc(draft.description) + '" class="' + input + '"/></div>' +
+        '<div class="grid gap-4 sm:grid-cols-3">' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('reports.form.metric') + '</label>' +
+        '<select data-draft-field="metric" class="' + input + '">' +
+        Data.METRICS.map((m) => '<option value="' + m.key + '" ' + (draft.metric === m.key ? 'selected' : '') + '>' + t('metrics.' + m.key) + '</option>').join('') +
+        '</select></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('reports.form.period') + '</label>' +
+        '<select data-draft-field="period" class="' + input + '">' +
+        Query.PERIODS.map((p) => '<option value="' + p + '" ' + (draft.period === p ? 'selected' : '') + '>' + t('explore.periods.' + p) + '</option>').join('') +
+        '</select></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('reports.form.schedule') + '</label>' +
+        '<select data-draft-field="schedule" class="' + input + '">' +
+        SCHEDULES.map((s) => '<option value="' + s + '" ' + (draft.schedule === s ? 'selected' : '') + '>' + t('schedules.' + s) + '</option>').join('') +
+        '</select></div></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('reports.form.recipients') + '</label>' +
+        '<input data-draft-field="recipients" value="' + esc(draft.recipients) + '" placeholder="marina@prisma.com, produto@prisma.com" class="' + input + '"/>' +
+        '<p class="mt-1 text-xs text-muted">' + t('reports.form.recipientsHint') + '</p></div>' +
+        '</div>'
+      );
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const st = AN.get();
+      const scheduled = Query.scheduledReports(st.reports);
+      const recipientsCount = new Set(st.reports.reduce((acc, r) => acc.concat(r.recipients), [])).size;
+
+      const header = UI.pageHeader({
+        title: t('reports.title'),
+        subtitle: t('reports.subtitle'),
+        crumbs: [{ label: t('appNav.overview'), href: 'app.html', icon: 'dashboard' }, { label: t('appNav.reports') }],
+        action:
+          '<button type="button" data-new-report class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' +
+          icon('plus', { size: 16 }) + t('reports.new') + '</button>',
+      });
+
+      const kpis =
+        '<div class="grid gap-4 sm:grid-cols-3">' +
+        UI.kpiCard({ title: t('reports.kpi.saved'), value: st.reports.length, icon: 'file-text', accent: 'brand', hint: t('reports.kpi.savedHint') }) +
+        UI.kpiCard({ title: t('reports.kpi.scheduled'), value: scheduled.length, icon: 'clock', accent: 'info', hint: t('reports.kpi.scheduledHint') }) +
+        UI.kpiCard({ title: t('reports.kpi.recipients'), value: recipientsCount, icon: 'mail', accent: 'success', hint: t('reports.kpi.recipientsHint') }) +
+        '</div>';
+
+      const panel = '<div class="surface-card mt-6 rounded-2xl border p-5 md:p-6">' + UI.tabs(tabItems(), tab) + '</div>';
+
+      const editor = UI.modal('report-modal', {
+        title: draft && draft.id ? t('reports.form.editTitle') : t('reports.form.newTitle'),
+        subtitle: t('reports.form.subtitle'),
+        size: 'lg',
+        body: draft ? editorBody() : '',
+        footer:
+          '<button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+          '<button type="button" data-save-report class="h-10 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + t('common.save') + '</button>',
+      });
+
+      document.getElementById('page').innerHTML = header + kpis + panel + editor;
+      wire();
+      if (draft) UI.openModal('report-modal');
+    };
+
+    function save() {
+      const t = UI.t;
+      if (!draft || !draft.name.trim()) {
+        UI.notify(t('reports.form.nameRequired'), 'error');
+        return;
+      }
+      const recipients = draft.recipients.split(',').map((r) => r.trim()).filter(Boolean);
+      const payload = {
+        name: draft.name,
+        description: draft.description,
+        metric: draft.metric,
+        period: draft.period,
+        schedule: draft.schedule,
+        recipients,
+      };
+      if (draft.id) {
+        AN.updateReport(draft.id, payload);
+        UI.notify(t('reports.saved'), 'success');
+      } else {
+        AN.addReport(payload);
+        UI.notify(t('reports.created'), 'success');
+      }
+      draft = null;
+      window.renderPage();
+    }
+
+    function wire() {
+      document.querySelectorAll('[data-new-report]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          draft = emptyDraft();
+          window.renderPage();
+        });
+      });
+
+      document.querySelectorAll('[data-report-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-report');
+          const action = btn.getAttribute('data-report-action');
+          const report = Query.reportById(AN.get().reports, id);
+          if (!report) return;
+          if (action === 'run') {
+            AN.runReport(id);
+            UI.notify(UI.t('reports.ran', { name: report.name }), 'success');
+          } else if (action === 'edit') {
+            draft = {
+              id: report.id,
+              name: report.name,
+              description: report.description,
+              metric: report.metric,
+              period: report.period,
+              schedule: report.schedule,
+              recipients: report.recipients.join(', '),
+            };
+          } else if (action === 'remove') {
+            AN.removeReport(id);
+            UI.notify(UI.t('reports.removed'), 'warning');
+          }
+          window.renderPage();
+        });
+      });
+
+      document.querySelectorAll('[data-export]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          UI.notify(UI.t('reports.export.started', { format: btn.getAttribute('data-export').toUpperCase() }), 'success');
+        });
+      });
+
+      const saveBtn = document.querySelector('[data-save-report]');
+      if (saveBtn) saveBtn.addEventListener('click', save);
+
+      document.querySelectorAll('#report-modal [data-modal-close]').forEach((el) => {
+        el.addEventListener('click', () => { draft = null; });
+      });
+
+      if (draft) {
+        document.querySelectorAll('#report-modal [data-draft-field]').forEach((el) => {
+          const handler = () => {
+            draft[el.getAttribute('data-draft-field')] = el.value;
+          };
+          el.addEventListener('input', handler);
+          el.addEventListener('change', handler);
+        });
+      }
+    }
+
+    window.onTabChange = function (index) {
+      tab = index;
+      window.renderPage();
+    };
+
+    window.onModalClose = function () {
+      draft = null;
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
